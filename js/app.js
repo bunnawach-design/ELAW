@@ -155,8 +155,9 @@ class ElawApp {
         try {
             await window.elawService.signInWithGoogle();
         } catch (err) {
-            // กรณีเซิร์ฟเวอร์ Supabase ออฟไลน์ / 521 ให้เปิดหน้าต่างเลือกบัญชี Google (Google Account Chooser) ทันที
-            await this.showGoogleAccountPickerDialog();
+            const msg = err?.message || 'ไม่สามารถเชื่อมต่อระบบเข้าสู่ระบบด้วย Google ได้ในขณะนี้';
+            this.showToast(msg, 'danger');
+            await this.showAlertDialog(msg, 'warning', 'ไม่สามารถเข้าสู่ระบบด้วย Google ได้');
         }
     }
 

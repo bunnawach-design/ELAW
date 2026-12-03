@@ -26,8 +26,14 @@ class ElawSupabaseService {
     }
 
     initClient() {
-        const url = (localStorage.getItem('ELAW_SUPABASE_URL') || window.ELAW_CONFIG?.SUPABASE_URL || '').trim();
-        const key = (localStorage.getItem('ELAW_SUPABASE_ANON_KEY') || window.ELAW_CONFIG?.SUPABASE_ANON_KEY || '').trim();
+        const savedUrl = (localStorage.getItem('ELAW_SUPABASE_URL') || '').trim();
+        const savedKey = (localStorage.getItem('ELAW_SUPABASE_ANON_KEY') || '').trim();
+        const url = (savedUrl && !savedUrl.includes('your-project-id'))
+            ? savedUrl
+            : (window.ELAW_CONFIG?.SUPABASE_URL || '').trim();
+        const key = (savedKey && !savedKey.includes('your-supabase-anon-key'))
+            ? savedKey
+            : (window.ELAW_CONFIG?.SUPABASE_ANON_KEY || '').trim();
 
         if (
             window.supabase &&
@@ -251,24 +257,14 @@ class ElawSupabaseService {
         }
     }
 
-    // เข้าสู่ระบบด้วย Google OAuth (ตรวจสอบก่อนว่าเซิร์ฟเวอร์ Supabase ออนไลน์อยู่หรือไม่ เพื่อป้องกันหน้า DNS_PROBE_FINISHED_NXDOMAIN)
+    // เข้าสู่ระบบด้วย Google OAuth จริงผ่าน Supabase Auth
     async signInWithGoogle() {
-        const url = (localStorage.getItem('ELAW_SUPABASE_URL') || window.ELAW_CONFIG?.SUPABASE_URL || '').trim();
-        if (!this.isConnected || !this.client || !url || url.includes('your-project-id')) {
-            throw new Error('กรุณากรอกอีเมล Gmail และชื่อ-นามสกุลในช่องด้านล่างเพื่อเข้าสู่ระบบทันที');
+        if (!this.isConnected || !this.client) {
+            this.initClient();
         }
-
-        // ทดสอบการเชื่อมต่อโดเมน Supabase ก่อน Redirect เพื่อป้องกันหน้าขาว DNS_PROBE_FINISHED_NXDOMAIN กรณีโปรเจกต์ Supabase ถูก Pause
-        try {
-            await this.withTimeout(
-                fetch(`${url.replace(/\/$/, '')}/auth/v1/health`, { method: 'GET', mode: 'no-cors', cache: 'no-store' }),
-                2500
-            );
-        } catch (netErr) {
-            this.isConnected = false;
-            throw new Error(
-                'ไม่สามารถติดต่อเซิร์ฟเวอร์ Supabase ได้ (โปรเจกต์บน Supabase อาจถูก Pause ชั่วคราว) กรุณากรอกอีเมล Gmail และชื่อ-นามสกุลในฟอร์มด้านล่างเพื่อเข้าสู่ระบบทันที'
-            );
+        const url = (window.ELAW_CONFIG?.SUPABASE_URL || '').trim();
+        if (!this.isConnected || !this.client || !url || url.includes('your-project-id')) {
+            throw new Error('ยังไม่ได้ตั้งค่าการเชื่อมต่อ Supabase Auth กรุณาตรวจสอบค่า Project URL และ Publishable Key');
         }
 
         sessionStorage.removeItem('ELAW_MANUAL_LOGOUT');

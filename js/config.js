@@ -19,12 +19,20 @@ function isValidHttpsUrl(url) {
 }
 
 const savedSupabaseUrl = localStorage.getItem('ELAW_SUPABASE_URL');
+const savedSupabaseKey = localStorage.getItem('ELAW_SUPABASE_ANON_KEY');
 const savedGeminiUrl = localStorage.getItem('ELAW_GEMINI_GEMS_URL');
+
+const DEFAULT_SUPABASE_URL = 'https://gpsgeldiehjkofwsspwy.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_ichhpBEqc8OlMPcDK6ahLA_vwog5ozc';
 
 const DEFAULT_ELAW_CONFIG = {
     // 1. ตั้งค่า Supabase (นำมาจาก Supabase Dashboard -> Project Settings -> API)
-    SUPABASE_URL: isValidHttpsUrl(savedSupabaseUrl) ? savedSupabaseUrl.trim() : 'https://your-project-id.supabase.co',
-    SUPABASE_ANON_KEY: (localStorage.getItem('ELAW_SUPABASE_ANON_KEY') || 'your-supabase-anon-key').trim(),
+    SUPABASE_URL: (isValidHttpsUrl(savedSupabaseUrl) && !savedSupabaseUrl.includes('your-project-id'))
+        ? savedSupabaseUrl.trim()
+        : DEFAULT_SUPABASE_URL,
+    SUPABASE_ANON_KEY: (savedSupabaseKey && !savedSupabaseKey.includes('your-supabase-anon-key'))
+        ? savedSupabaseKey.trim()
+        : DEFAULT_SUPABASE_ANON_KEY,
 
     // 2. ตั้งค่าลิงก์ Gemini Gems (ผู้ช่วย AI ประจำรายวิชาสำหรับโครงงาน PBL 5 ขั้นตอน)
     GEMINI_GEMS_URL: isValidHttpsUrl(savedGeminiUrl) ? savedGeminiUrl.trim() : 'https://gemini.google.com/gem/create',
@@ -60,12 +68,12 @@ window.saveElawConfig = function(supabaseUrl, supabaseAnonKey, geminiGemsUrl) {
             throw new Error('Supabase Project URL ต้องขึ้นต้นด้วย https:// เท่านั้น');
         }
         localStorage.setItem('ELAW_SUPABASE_URL', cleanUrl);
-        window.ELAW_CONFIG.SUPABASE_URL = cleanUrl || 'https://your-project-id.supabase.co';
+        window.ELAW_CONFIG.SUPABASE_URL = cleanUrl || DEFAULT_SUPABASE_URL;
     }
     if (supabaseAnonKey !== undefined) {
         const cleanKey = supabaseAnonKey.trim();
         localStorage.setItem('ELAW_SUPABASE_ANON_KEY', cleanKey);
-        window.ELAW_CONFIG.SUPABASE_ANON_KEY = cleanKey || 'your-supabase-anon-key';
+        window.ELAW_CONFIG.SUPABASE_ANON_KEY = cleanKey || DEFAULT_SUPABASE_ANON_KEY;
     }
     if (geminiGemsUrl !== undefined) {
         const cleanGems = geminiGemsUrl.trim();
