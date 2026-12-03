@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="th" data-bs-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELaw | ระบบจัดการการเรียนรู้สำหรับครูผู้สอน</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        // Route Guard: ป้องกันการเข้าถึงหน้าครูผู้สอนโดยไม่ได้รับอนุญาต (บังคับผ่านหน้า teacher-login.html เท่านั้น)
+        (function () {
+            try {
+                const rawUser = localStorage.getItem('ELAW_CURRENT_USER');
+                const verified = sessionStorage.getItem('ELAW_TEACHER_SESSION_VERIFIED') === 'true';
+                if (!rawUser || !verified) {
+                    window.location.replace('teacher-login.html');
+                    return;
+                }
+                const user = JSON.parse(rawUser);
+                if (!user || !user.email || user.role !== 'teacher') {
+                    window.location.replace('teacher-login.html');
+                }
+            } catch (e) {
+                window.location.replace('teacher-login.html');
+            }
+        })();
+    </script>
+</head>
+
+<body>
+
+    <!-- ====================================================================
+         NAVBAR สำหรับครูผู้สอน
+         ==================================================================== -->
+    <nav class="navbar navbar-expand-lg sticky-top elaw-navbar">
+        <div class="container-fluid">
+            <a class="elaw-logo me-2 text-nowrap" href="teacher.html">
+                <i class="bi bi-shield-fill-exclamation"></i> ELAW
+                <span class="badge bg-danger ms-1" style="font-size: 0.72rem; font-weight: 600;">ครูผู้สอน</span>
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                data-bs-target="#teacherNavbarContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="teacherNavbarContent">
+                <ul class="navbar-nav me-auto mb-0 d-flex flex-nowrap align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link elaw-nav-link active" data-view="teacher-board"
+                            onclick="window.elawApp.switchView('teacher-board')">
+                            <i class="bi bi-kanban-fill me-1 text-danger"></i> ตรวจโครงงาน
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link elaw-nav-link" data-view="teacher-lessons"
+                            onclick="window.elawApp.switchView('teacher-lessons')">
+                            <i class="bi bi-collection-play-fill me-1 text-success"></i> จัดการบทเรียน
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link elaw-nav-link" data-view="teacher-scores"
+                            onclick="window.elawApp.switchView('teacher-scores')">
+                            <i class="bi bi-bar-chart-fill me-1 text-info"></i> คะแนน & ประเมิน
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link elaw-nav-link" data-view="teacher-logs"
+                            onclick="window.elawApp.switchView('teacher-logs')">
+                            <i class="bi bi-activity me-1 text-warning"></i> ประวัติผู้ใช้
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link elaw-nav-link" data-view="teacher-settings"
+                            onclick="window.elawApp.switchView('teacher-settings')">
+                            <i class="bi bi-gear-fill me-1 text-secondary"></i> ตั้งค่า
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="ms-auto d-flex align-items-center gap-2 flex-nowrap elaw-nav-actions">
+                    <a href="index.html" class="btn btn-sm btn-outline-light text-nowrap px-2 py-1" style="font-size: 0.82rem;">
+                        <i class="bi bi-arrow-left me-1"></i> หน้านักเรียน
+                    </a>
+
+                    <div id="nav-guest-area">
+                        <a href="teacher-login.html" class="btn btn-netflix-red btn-sm px-3 py-1 text-nowrap">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> เข้าสู่ระบบครู
+                        </a>
+                    </div>
+
+                    <div id="nav-user-area"
+                        class="d-none d-flex align-items-center gap-2 bg-dark px-2 py-1 rounded-pill border border-secondary text-nowrap">
+                        <img id="nav-user-avatar" src="" alt="Avatar" class="rounded-circle" width="26" height="26">
+                        <div class="lh-1 text-start">
+                            <div id="nav-user-name" class="small fw-semibold text-white"></div>
+                            <div id="nav-user-email" class="text-secondary" style="font-size: 0.7rem;"></div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0 ms-1 d-flex align-items-center gap-1" onclick="window.elawApp.handleLogout()"
+                            title="ออกจากระบบ" style="height: 26px;">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span style="font-size: 0.75rem;" class="fw-semibold">ออก</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div id="teacher-protected-workspace" class="container py-4">
+        <!-- สรุปภาพรวมด้านบน -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="elaw-panel border-start border-4 border-danger">
+                    <div class="small text-secondary">กลุ่มโครงงานทั้งหมด</div>
+                    <h4 id="teacher-stat-groups" class="fw-bold mb-0 mt-1">0 กลุ่ม</h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="elaw-panel border-start border-4 border-warning">
+                    <div class="small text-secondary">คะแนนเฉลี่ยก่อนเรียน</div>
+                    <h4 id="teacher-stat-pretest" class="fw-bold text-warning mb-0 mt-1">0.00 / 20</h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="elaw-panel border-start border-4 border-success">
+                    <div class="small text-secondary">คะแนนเฉลี่ยหลังเรียน</div>
+                    <h4 id="teacher-stat-posttest" class="fw-bold text-success mb-0 mt-1">0.00 / 20</h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="elaw-panel border-start border-4 border-info">
+                    <div class="small text-secondary">ความพึงพอใจเฉลี่ย</div>
+                    <h4 id="teacher-stat-survey" class="fw-bold text-info mb-0 mt-1">0.00 / 5.00</h4>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 1: ตรวจงานโครงงานทุกกลุ่ม -->
+        <section id="view-teacher-board" class="elaw-view-section">
+            <div class="elaw-panel">
+                <h4 class="fw-bold mb-3"><i
+                        class="bi bi-people-fill text-danger me-2"></i>รายการกลุ่มโครงงานและการให้คะแนน (Rubric 20
+                    คะแนน)</h4>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="text-secondary small">
+                                <th>ชื่อกลุ่ม</th>
+                                <th>สมาชิกในกลุ่ม</th>
+                                <th>เรื่องละครสั้น</th>
+                                <th>มาตราที่เลือก</th>
+                                <th>ความก้าวหน้า</th>
+                                <th>วิดีโอผลงาน</th>
+                                <th>คะแนน</th>
+                                <th>จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacher-pbl-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 1.5: จัดการบทเรียน (เพิ่ม / แก้ไข / ลบบทเรียน) -->
+        <section id="view-teacher-lessons" class="elaw-view-section d-none">
+            <div class="elaw-panel">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div>
+                        <h4 class="fw-bold mb-1">
+                            <i class="bi bi-collection-play-fill text-success me-2"></i>จัดการบทเรียนและวิดีโอ (เพิ่ม / แก้ไข / ลบบทเรียน)
+                        </h4>
+                        <p class="text-secondary small mb-0">
+                            เพิ่มบทเรียนใหม่ แก้ไขเนื้อหา เปลี่ยนลิงก์วิดีโอ YouTube หรือลบบทเรียน (ซิงค์ไปยังหน้านักเรียนทันที)
+                        </p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-secondary btn-sm" onclick="window.elawApp.resetLessonsToDefault()">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i> คืนค่าบทเรียนเริ่มต้น
+                        </button>
+                        <button class="btn btn-netflix-red btn-sm px-3" onclick="window.elawApp.openLessonFormModal()">
+                            <i class="bi bi-plus-circle-fill me-1"></i> เพิ่มบทเรียนใหม่
+                        </button>
+                    </div>
+                </div>
+
+                <div id="teacher-lessons-container"></div>
+            </div>
+        </section>
+
+        <!-- TAB 2: คะแนนสอบก่อนเรียน-หลังเรียน -->
+        <section id="view-teacher-scores" class="elaw-view-section d-none">
+            <div class="elaw-panel">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                    <h4 class="fw-bold mb-0"><i
+                            class="bi bi-bar-chart-fill text-info me-2"></i>ผลคะแนนแบบทดสอบก่อนเรียนและหลังเรียน</h4>
+                    <div class="d-flex flex-wrap align-items-center gap-2 teacher-scores-toolbar">
+                        <select id="teacher-scores-filter" class="form-select form-select-sm form-select-dark"
+                            style="width: auto; min-width: 170px;"
+                            onchange="window.elawApp.filterTeacherScores(this.value)">
+                            <option value="all">แสดงทั้งหมด</option>
+                            <option value="pretest">เฉพาะก่อนเรียน (Pre-test)</option>
+                            <option value="posttest">เฉพาะหลังเรียน (Post-test)</option>
+                        </select>
+                        <button type="button" class="btn btn-sm btn-success fw-semibold text-nowrap"
+                            onclick="window.elawApp.exportExamScoresSummaryCsv()">
+                            <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i> Export สรุปก่อน-หลังเรียน (CSV)
+                        </button>
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-sm btn-outline-success dropdown-toggle text-nowrap"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-download me-1"></i> Export แยกประเภท
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end border-secondary shadow">
+                                <li>
+                                    <button type="button" class="dropdown-item"
+                                        onclick="window.elawApp.exportExamScoresSummaryCsv()">
+                                        <i class="bi bi-table text-success me-2"></i>สรุปเปรียบเทียบก่อน-หลังเรียน (รายบุคคล)
+                                    </button>
+                                </li>
+                                <li><hr class="dropdown-divider border-secondary"></li>
+                                <li>
+                                    <button type="button" class="dropdown-item"
+                                        onclick="window.elawApp.exportExamScoresCsv('pretest')">
+                                        <i class="bi bi-journal-text text-warning me-2"></i>เฉพาะแบบทดสอบก่อนเรียน (Pre-test)
+                                    </button>
+                                </li>
+                                <li>
+                                    <button type="button" class="dropdown-item"
+                                        onclick="window.elawApp.exportExamScoresCsv('posttest')">
+                                        <i class="bi bi-trophy-fill text-success me-2"></i>เฉพาะแบบทดสอบหลังเรียน (Post-test)
+                                    </button>
+                                </li>
+                                <li>
+                                    <button type="button" class="dropdown-item"
+                                        onclick="window.elawApp.exportExamScoresCsv('all')">
+                                        <i class="bi bi-list-check text-info me-2"></i>ประวัติการส่งคะแนนทั้งหมด
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0">
+                        <thead>
+                            <tr class="text-secondary small">
+                                <th>ชื่อ - นามสกุล</th>
+                                <th>อีเมล Gmail</th>
+                                <th>ประเภทแบบทดสอบ</th>
+                                <th>คะแนนที่ได้</th>
+                                <th>วัน-เวลาที่ส่ง</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacher-scores-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: ประวัติการใช้งานระบบ (User Logs) -->
+        <section id="view-teacher-logs" class="elaw-view-section d-none">
+            <div class="elaw-panel">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold mb-0"><i
+                            class="bi bi-activity text-warning me-2"></i>ประวัติการใช้งานระบบของผู้เรียน (User Logs)
+                    </h4>
+                    <button class="btn btn-sm btn-outline-success" onclick="window.elawApp.exportLogsCsv()">
+                        <i class="bi bi-download me-1"></i> ดาวน์โหลด CSV
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-dark table-striped table-sm align-middle mb-0">
+                        <thead>
+                            <tr class="text-secondary small">
+                                <th>วัน-เวลา</th>
+                                <th>ชื่อผู้ใช้งาน</th>
+                                <th>Gmail</th>
+                                <th>กิจกรรม</th>
+                                <th>รายละเอียด</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teacher-logs-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: ตั้งค่าระบบ -->
+        <section id="view-teacher-settings" class="elaw-view-section d-none">
+            <div class="elaw-panel" style="max-width: 650px;">
+                <h4 class="fw-bold mb-3"><i class="bi bi-gear-fill text-danger me-2"></i>ตั้งค่าฐานข้อมูล Supabase &
+                    ลิงก์ Gemini Gems</h4>
+                <form onsubmit="window.elawApp.saveSettingsFromModal(event)">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Supabase Project URL</label>
+                        <input type="text" id="config-supabase-url" class="form-control form-control-dark"
+                            placeholder="https://xxxxxxxxxxxx.supabase.co">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Supabase Anon Key</label>
+                        <input type="text" id="config-supabase-key" class="form-control form-control-dark"
+                            placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">ลิงก์ปุ่ม Gemini Gems มุมขวาล่าง</label>
+                        <input type="url" id="config-gemini-url" class="form-control form-control-dark"
+                            placeholder="https://gemini.google.com/gem/...">
+                    </div>
+                    <button type="submit" class="btn btn-netflix-red">บันทึกการตั้งค่า</button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODAL ดูรายละเอียด 5 ขั้นตอนของกลุ่ม -->
+    <div class="modal fade" id="groupDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content bg-dark text-light border-secondary">
+                <div class="modal-header border-secondary">
+                    <h5 id="group-detail-modal-title" class="modal-title fw-bold"></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div id="group-detail-modal-body" class="modal-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ให้คะแนนโครงงาน (Rubric 20 คะแนน) -->
+    <div class="modal fade" id="rubricGradingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <form class="modal-content bg-dark text-light border-secondary" onsubmit="window.elawApp.saveRubricEvaluation(event)">
+                <div class="modal-header border-secondary">
+                    <h5 id="rubric-modal-groupname" class="modal-title fw-bold"></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                    <input type="hidden" id="rubric-modal-groupid">
+                    <div id="rubric-modal-details" class="p-3 rounded bg-black border border-secondary mb-3"></div>
+                    <div id="rubric-criteria-form-area"></div>
+                    <div class="mt-3">
+                        <label class="form-label fw-semibold">ข้อเสนอแนะจากครูผู้สอน</label>
+                        <textarea id="rubric-teacher-feedback" rows="2" class="form-control form-control-dark"
+                            placeholder="ระบุข้อเสนอแนะ..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-netflix-red">บันทึกคะแนน</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL เพิ่ม / แก้ไขบทเรียน (สำหรับครูผู้สอน) -->
+    <div class="modal fade" id="lessonFormModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <form class="modal-content bg-dark text-light border-secondary shadow-lg" onsubmit="window.elawApp.saveLessonForm(event)">
+                <div class="modal-header border-secondary py-3">
+                    <h5 id="lesson-modal-title" class="modal-title fw-bold">
+                        <i class="bi bi-collection-play-fill text-danger me-2"></i>เพิ่มบทเรียนใหม่
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body p-4" style="max-height: 72vh; overflow-y: auto;">
+                    <input type="hidden" id="lesson-edit-original-cat">
+                    <input type="hidden" id="lesson-edit-id">
+
+                    <div class="row g-3">
+                        <!-- แถวที่ 1: ข้อมูลพื้นฐาน -->
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold">หมวดหมู่บทเรียน <span class="text-danger">*</span></label>
+                            <select id="lesson-category-id" class="form-select form-select-dark" required></select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">รหัสตอน (EP) <span class="text-danger">*</span></label>
+                            <input type="text" id="lesson-ep-number" class="form-control form-control-dark" placeholder="เช่น EP.7" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">ความยาวคลิป <span class="text-danger">*</span></label>
+                            <input type="text" id="lesson-duration" class="form-control form-control-dark" placeholder="เช่น 15 นาที" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">ป้ายกำกับมาตรา <span class="text-danger">*</span></label>
+                            <input type="text" id="lesson-tag" class="form-control form-control-dark" placeholder="เช่น มาตรา 14, 16" required>
+                        </div>
+
+                        <!-- แถวที่ 2: ชื่อบทเรียน & คำอธิบายย่อ -->
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">ชื่อบทเรียน <span class="text-danger">*</span></label>
+                            <input type="text" id="lesson-title" class="form-control form-control-dark" placeholder="ระบุชื่อตอน / หัวข้อบทเรียน" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">คำอธิบายย่อ (แสดงบนการ์ดหน้าแรก) <span class="text-danger">*</span></label>
+                            <input type="text" id="lesson-summary" class="form-control form-control-dark" placeholder="สรุปใจความสำคัญสั้นๆ ของบทเรียนนี้..." required>
+                        </div>
+
+                        <!-- แถวที่ 3: ลิงก์วิดีโอ & ลิงก์รูปปก -->
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">ลิงก์วิดีโอ (YouTube URL หรือ Embed URL) <span class="text-danger">*</span></label>
+                            <input type="url" id="lesson-video-url" class="form-control form-control-dark" placeholder="https://www.youtube.com/watch?v=..." required>
+                            <div class="form-text text-secondary small">วางลิงก์ YouTube ปกติได้เลย ระบบแปลงเป็น Embed และดึงปกให้อัตโนมัติ</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">ลิงก์รูปหน้าปก (Thumbnail URL)</label>
+                            <input type="url" id="lesson-thumbnail" class="form-control form-control-dark" placeholder="เว้นว่างไว้เพื่อดึงหน้าปกจาก YouTube อัตโนมัติ">
+                        </div>
+
+                        <!-- แถวที่ 4: ช่องใส่เนื้อหาบทเรียนฉบับเต็ม (เด่นชัด พร้อมปุ่มช่วยจัดรูปแบบ) -->
+                        <div class="col-12">
+                            <div class="p-3 rounded-3 bg-black border border-danger border-opacity-50">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                    <label class="form-label fw-bold text-white mb-0">
+                                        <i class="bi bi-file-earmark-richtext-fill text-danger me-1"></i> เนื้อหาบทเรียนฉบับเต็ม (รายละเอียดเนื้อหาสำหรับให้นักเรียนอ่าน) <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="btn-group btn-group-sm">
+                                        <button type="button" class="btn btn-outline-secondary text-light" onclick="window.elawApp.insertLessonFormat('heading')">
+                                            <i class="bi bi-type-h2"></i> + หัวข้อย่อย
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary text-light" onclick="window.elawApp.insertLessonFormat('list')">
+                                            <i class="bi bi-list-ul"></i> + รายการย่อย
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary text-light" onclick="window.elawApp.insertLessonFormat('lawbox')">
+                                            <i class="bi bi-journal-code"></i> + กล่องสรุปมาตรา
+                                        </button>
+                                    </div>
+                                </div>
+                                <textarea id="lesson-full-content" rows="6" class="form-control form-control-dark"
+                                    placeholder="พิมพ์เนื้อหาบทเรียนละเอียด คำอธิบายมาตรา อัตราโทษ หรือแนวทางปฏิบัติที่นี่... (สามารถพิมพ์เป็นข้อความธรรมดาขึ้นบรรทัดใหม่ได้เลย)" required></textarea>
+                            </div>
+                        </div>
+
+                        <!-- แถวที่ 5: รายการมาตราสำคัญ & สรุปประเด็นสำคัญ -->
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold"><i class="bi bi-bookmarks-fill text-danger me-1"></i>รายการมาตราสำคัญ (บรรทัดละ 1 มาตรา)</label>
+                            <textarea id="lesson-legal-sections" rows="3" class="form-control form-control-dark" placeholder="มาตรา 14(1) นำเข้าข้อมูลเท็จ&#10;มาตรา 16 ตัดต่อภาพผู้อื่น"></textarea>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold"><i class="bi bi-check2-circle text-success me-1"></i>สรุปประเด็นสำคัญ / Key Takeaways (บรรทัดละ 1 ข้อ)</label>
+                            <textarea id="lesson-takeaways" rows="3" class="form-control form-control-dark" placeholder="ประเด็นสำคัญข้อที่ 1&#10;ประเด็นสำคัญข้อที่ 2"></textarea>
+                        </div>
+
+                        <!-- แถวที่ 6: กรณีศึกษาตัวอย่าง -->
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold"><i class="bi bi-lightbulb-fill text-warning me-1"></i>กรณีศึกษาตัวอย่าง (Case Study)</label>
+                            <textarea id="lesson-case-study" rows="2" class="form-control form-control-dark" placeholder="ระบุตัวอย่างเหตุการณ์ใกล้ตัวหรือกรณีศึกษาที่เกี่ยวข้องกับบทเรียนนี้..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer border-secondary bg-dark py-3">
+                    <button type="button" class="btn btn-outline-light px-4" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-netflix-red px-4 fw-bold">
+                        <i class="bi bi-save-fill me-1"></i> บันทึกบทเรียน
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL เข้าสู่ระบบด้วย Gmail (ปุ่มเดียว) -->
+    <div class="modal fade elaw-login-modal" id="gmailLoginModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-secondary shadow-lg">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-google text-danger me-2"></i>เข้าสู่ระบบครูผู้สอน
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <div class="my-3">
+                        <div class="display-5 text-danger mb-3"><i class="bi bi-shield-lock-fill"></i></div>
+                        <h5 class="fw-bold mb-2">เข้าสู่ระบบด้วยบัญชี Google (Gmail)</h5>
+                        <p class="text-secondary small mb-4">
+                            ระบบจะตรวจสอบสิทธิ์ครูผู้สอนจากบัญชี Google โดยอัตโนมัติ
+                        </p>
+                    </div>
+                    <div class="d-grid mb-2">
+                        <button type="button"
+                            class="btn btn-light fw-bold elaw-google-btn d-flex align-items-center justify-content-center gap-3 shadow-sm"
+                            onclick="window.elawApp.handleGoogleOAuthLogin()">
+                            <svg width="22" height="22" viewBox="0 0 24 24">
+                                <path fill="#4285F4"
+                                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                                <path fill="#34A853"
+                                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                                <path fill="#FBBC05"
+                                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                                <path fill="#EA4335"
+                                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+                            </svg>
+                            <span>เข้าสู่ระบบด้วย Google (Gmail)</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================
+         ปุ่มคลิกเข้า GEMINI GEMS มุมขวาล่าง (ทรงกลม และสามารถกดซ่อนได้)
+         ==================================================================== -->
+    <div id="gemini-fab-wrapper" class="gemini-fab-container">
+        <button type="button" class="gemini-fab-close" onclick="window.elawApp.toggleGeminiFab(false)" title="ซ่อนปุ่ม">
+            <i class="bi bi-x"></i>
+        </button>
+        <button type="button" class="gemini-fab-circle" onclick="window.elawApp.openGeminiGemsDirect()"
+            title="เข้าใช้งาน Gemini Gems">
+            <i class="bi bi-stars"></i>
+        </button>
+    </div>
+
+    <!-- แถบดึงปุ่ม Gemini Gems ที่ซ่อนอยู่ชิดขอบขวาหน้าจอ -->
+    <button type="button" id="gemini-restore-btn" class="gemini-restore-pill d-none"
+        onclick="window.elawApp.toggleGeminiFab(true)" title="คลิกเพื่อเปิดปุ่ม AI Gemini Gems">
+        <i class="bi bi-chevron-left gemini-edge-arrow"></i>
+        <i class="bi bi-stars text-warning"></i>
+        <span class="gemini-edge-label">AI Gem</span>
+    </button>
+
+    <div id="elaw-toast-container" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1090;"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/supabase-service.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

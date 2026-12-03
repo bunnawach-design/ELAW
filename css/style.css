@@ -1,0 +1,1241 @@
+/* ============================================================================
+   ELaw - Netflix-Style Learning Platform, Team Builder & PBL Board
+   ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --elaw-bg: #141414;
+    --elaw-surface: #1f1f1f;
+    --elaw-card: #262626;
+    --elaw-red: #E50914;
+    --elaw-red-hover: #b80710;
+    --elaw-green: #46d369;
+    --elaw-text: #ffffff;
+    --elaw-muted: #b3b3b3;
+    --gemini-gradient: linear-gradient(135deg, #4285F4 0%, #9B72CB 50%, #D96570 100%);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background-color: var(--elaw-bg);
+    color: var(--elaw-text);
+    font-family: 'Kanit', 'Sarabun', sans-serif;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+}
+
+/* Navbar */
+.elaw-navbar {
+    background: rgba(15, 15, 15, 0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0.5rem 0.85rem;
+    width: 100%;
+    max-width: 100vw;
+}
+
+.elaw-navbar .container-fluid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    gap: 0.5rem;
+}
+
+@media (min-width: 992px) {
+    .elaw-navbar.navbar-expand-lg .navbar-collapse {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center;
+        justify-content: space-between;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+    .elaw-navbar.navbar-expand-lg .navbar-nav {
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        white-space: nowrap !important;
+        min-width: 0;
+    }
+}
+
+@media (min-width: 1200px) {
+    .elaw-navbar.navbar-expand-xl .navbar-collapse {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center;
+        justify-content: space-between;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+    .elaw-navbar.navbar-expand-xl .navbar-nav {
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        white-space: nowrap !important;
+        min-width: 0;
+    }
+}
+
+@media (max-width: 1199.98px) {
+    .elaw-navbar.navbar-expand-xl .navbar-collapse {
+        padding-top: 0.75rem;
+    }
+    .elaw-navbar.navbar-expand-xl .navbar-nav {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.25rem;
+        width: 100%;
+    }
+    .elaw-navbar.navbar-expand-xl .elaw-nav-link {
+        padding: 0.55rem 0.85rem !important;
+        font-size: 0.95rem;
+    }
+    .elaw-navbar.navbar-expand-xl .elaw-nav-actions {
+        width: 100%;
+        flex-wrap: wrap !important;
+        justify-content: flex-start;
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+}
+
+@media (max-width: 991.98px) {
+    .elaw-navbar.navbar-expand-lg .navbar-collapse {
+        padding-top: 0.75rem;
+    }
+    .elaw-navbar.navbar-expand-lg .navbar-nav {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.25rem;
+        width: 100%;
+    }
+    .elaw-navbar.navbar-expand-lg .elaw-nav-link {
+        padding: 0.55rem 0.85rem !important;
+        font-size: 0.95rem;
+    }
+    .elaw-navbar.navbar-expand-lg .elaw-nav-actions {
+        width: 100%;
+        flex-wrap: wrap !important;
+        justify-content: flex-start;
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+}
+
+.elaw-logo {
+    color: var(--elaw-red) !important;
+    font-weight: 800;
+    font-size: 1.55rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-shadow: 0 2px 10px rgba(229, 9, 20, 0.45);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.elaw-nav-link {
+    color: #e5e5e5 !important;
+    font-weight: 400;
+    font-size: 0.86rem;
+    margin: 0 0.08rem;
+    padding: 0.36rem 0.58rem !important;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+#nav-user-area {
+    max-width: 100%;
+    flex-shrink: 0;
+}
+
+#nav-user-name,
+#nav-user-email {
+    max-width: 125px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.elaw-nav-link:hover,
+.elaw-nav-link.active {
+    color: #ffffff !important;
+    font-weight: 600;
+    background: rgba(229, 9, 20, 0.16);
+}
+
+.elaw-nav-link.active {
+    border-bottom: 2px solid var(--elaw-red);
+}
+
+/* Hero Banner สไตล์ Netflix */
+.netflix-hero {
+    position: relative;
+    min-height: 460px;
+    background: linear-gradient(90deg, rgba(20,20,20,0.96) 0%, rgba(20,20,20,0.8) 50%, rgba(20,20,20,0.3) 100%),
+                linear-gradient(180deg, rgba(20,20,20,0.2) 0%, rgba(20,20,20,0.7) 80%, #141414 100%),
+                url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+    display: flex;
+    align-items: center;
+    padding: 4.5rem 3rem 2.5rem 3rem;
+}
+
+.hero-title {
+    font-size: clamp(1.8rem, 3.2vw, 2.8rem);
+    font-weight: 700;
+    line-height: 1.25;
+    margin-bottom: 0.85rem;
+    text-shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
+}
+
+.btn-netflix-play {
+    background-color: #ffffff;
+    color: #000000;
+    font-weight: 600;
+    border: none;
+    padding: 0.6rem 1.5rem;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.btn-netflix-play:hover {
+    background-color: rgba(255, 255, 255, 0.85);
+    color: #000;
+}
+
+.btn-netflix-red {
+    background-color: var(--elaw-red);
+    color: #ffffff;
+    font-weight: 600;
+    border: none;
+    padding: 0.6rem 1.4rem;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.btn-netflix-red:hover {
+    background-color: var(--elaw-red-hover);
+    color: #ffffff;
+}
+
+.btn-netflix-secondary {
+    background-color: rgba(109, 109, 110, 0.65);
+    color: #ffffff;
+    font-weight: 500;
+    border: none;
+    padding: 0.6rem 1.4rem;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+}
+
+.btn-netflix-secondary:hover {
+    background-color: rgba(109, 109, 110, 0.45);
+    color: #ffffff;
+}
+
+/* แถวการ์ดเนื้อหาและวิดีโอสไตล์ Netflix */
+.netflix-section {
+    padding: 1rem 3rem 1.75rem 3rem;
+}
+
+.netflix-row-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin-bottom: 0.2rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.episode-card {
+    background-color: var(--elaw-surface);
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+    cursor: pointer;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.episode-card:hover {
+    transform: scale(1.03) translateY(-4px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.8);
+    border-color: var(--elaw-red);
+}
+
+.episode-thumb-wrapper {
+    position: relative;
+    height: 185px;
+    overflow: hidden;
+    background: #000;
+}
+
+.episode-thumb-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.episode-card:hover .episode-thumb-wrapper img {
+    transform: scale(1.07);
+}
+
+.episode-play-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.7) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.play-circle-btn {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(229, 9, 20, 0.92);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    box-shadow: 0 4px 14px rgba(229, 9, 20, 0.55);
+}
+
+.ep-badge-top {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(20, 20, 20, 0.88);
+    border-left: 3px solid var(--elaw-red);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 4px;
+}
+
+.ep-duration-badge {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.82);
+    color: #e5e5e5;
+    font-size: 0.76rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.episode-body {
+    padding: 1.05rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.episode-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+    color: #fff;
+}
+
+.episode-summary {
+    font-size: 0.86rem;
+    color: var(--elaw-muted);
+    font-family: 'Sarabun', sans-serif;
+    line-height: 1.5;
+    margin-bottom: 0.75rem;
+    flex: 1;
+}
+
+/* ขั้นตอนโครงงาน 5 ขั้นตอน */
+.pbl-stepper {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 1.5rem;
+}
+
+.pbl-step-tab {
+    background: var(--elaw-surface);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 0.85rem 0.65rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.pbl-step-tab:hover {
+    border-color: rgba(229, 9, 20, 0.6);
+}
+
+.pbl-step-tab.active {
+    background: linear-gradient(145deg, rgba(229, 9, 20, 0.25), rgba(31, 31, 31, 0.95));
+    border-color: var(--elaw-red);
+}
+
+.pbl-step-tab.completed {
+    border-color: var(--elaw-green);
+}
+
+.step-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    margin-bottom: 0.35rem;
+    color: #fff;
+}
+
+.pbl-step-tab.active .step-circle {
+    background: var(--elaw-red);
+}
+
+.pbl-step-tab.completed .step-circle {
+    background: var(--elaw-green);
+    color: #000;
+}
+
+/* กระดานรวม PBL (PBL Shared Board Cards) */
+.pbl-board-card {
+    background: var(--elaw-surface);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 1.35rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.pbl-board-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--elaw-red);
+}
+
+.board-step-pills {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin: 0.85rem 0;
+}
+
+.board-step-pill {
+    text-align: center;
+    padding: 5px 4px;
+    border-radius: 6px;
+    font-size: 0.74rem;
+    background: #141414;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #888;
+}
+
+.board-step-pill.done {
+    background: rgba(70, 211, 105, 0.16);
+    border-color: var(--elaw-green);
+    color: #fff;
+    font-weight: 500;
+}
+
+.board-step-pill.current {
+    background: rgba(229, 9, 20, 0.22);
+    border-color: var(--elaw-red);
+    color: #fff;
+    font-weight: 600;
+}
+
+/* กล่องเนื้อหาและการ์ดฟอร์ม */
+.elaw-panel {
+    background-color: var(--elaw-surface);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 1.4rem;
+}
+
+.form-control-dark,
+.form-select-dark {
+    background-color: #121212 !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+    border-radius: 8px;
+}
+
+.form-control-dark:focus,
+.form-select-dark:focus {
+    border-color: var(--elaw-red) !important;
+    box-shadow: 0 0 0 0.2rem rgba(229, 9, 20, 0.25) !important;
+}
+
+.member-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 50px;
+    padding: 4px 12px;
+    font-size: 0.84rem;
+}
+
+/* ปุ่มลอย Gemini Gems ทรงกลม สามารถกดซ่อนชิดขอบจอได้ */
+@keyframes geminiPulseGlow {
+    0%, 100% {
+        box-shadow: 0 8px 26px rgba(66, 133, 244, 0.55), 0 0 16px rgba(155, 114, 203, 0.4);
+    }
+    50% {
+        box-shadow: 0 10px 34px rgba(155, 114, 203, 0.8), 0 0 26px rgba(66, 133, 244, 0.7);
+    }
+}
+
+@keyframes geminiPopIn {
+    0% {
+        opacity: 0;
+        transform: translateX(60px) scale(0.5);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+.gemini-fab-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 1080;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: geminiPopIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
+}
+
+.gemini-fab-container.sliding-to-edge {
+    transform: translateX(70px) scale(0.6);
+    opacity: 0;
+}
+
+.gemini-fab-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50% !important;
+    background: var(--gemini-gradient);
+    color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.65rem;
+    animation: geminiPulseGlow 3.2s infinite ease-in-out;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    outline: none;
+    position: relative;
+}
+
+.gemini-fab-circle:hover {
+    transform: scale(1.13) rotate(8deg);
+    box-shadow: 0 14px 36px rgba(155, 114, 203, 0.9), 0 0 24px rgba(66, 133, 244, 0.75);
+}
+
+.gemini-fab-close {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #141418;
+    color: #ccc;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    z-index: 5;
+    padding: 0;
+}
+
+.gemini-fab-close:hover {
+    background: var(--elaw-red);
+    color: #fff;
+    border-color: var(--elaw-red);
+    transform: scale(1.18);
+}
+
+/* แถบปุ่ม AI Gem เมื่อถูกซ่อน: เกาะชิดติดขอบขวาหน้าจอ (Edge Docked Tab) */
+.gemini-restore-pill {
+    position: fixed;
+    bottom: 28px;
+    right: 0;
+    z-index: 1080;
+    background: linear-gradient(135deg, rgba(30, 32, 48, 0.96), rgba(66, 133, 244, 0.35));
+    backdrop-filter: blur(12px);
+    border: 1.5px solid rgba(155, 114, 203, 0.75);
+    border-right: none;
+    color: #fff;
+    border-radius: 50px 0 0 50px;
+    padding: 9px 14px 9px 12px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    box-shadow: -4px 6px 20px rgba(0, 0, 0, 0.65), 0 0 14px rgba(155, 114, 203, 0.35);
+    transform: translateX(52%);
+    opacity: 0.88;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.gemini-restore-pill:hover {
+    background: var(--gemini-gradient);
+    transform: translateX(0);
+    opacity: 1;
+    color: #fff;
+    box-shadow: -6px 8px 26px rgba(155, 114, 203, 0.65);
+}
+
+.gemini-edge-arrow {
+    font-size: 0.75rem;
+    transition: transform 0.25s ease;
+}
+
+.gemini-restore-pill:hover .gemini-edge-arrow {
+    transform: translateX(-3px);
+}
+
+.gemini-edge-label {
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+}
+
+/* ข้อสอบ */
+.question-card {
+    background: var(--elaw-surface);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.option-label {
+    display: block;
+    background: #141414;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    margin-bottom: 0.5rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    font-family: 'Sarabun', sans-serif;
+}
+
+.option-label:hover {
+    border-color: rgba(229, 9, 20, 0.65);
+    background: rgba(229, 9, 20, 0.08);
+}
+
+.option-input:checked + .option-label {
+    border-color: var(--elaw-red);
+    background: rgba(229, 9, 20, 0.2);
+    font-weight: 600;
+}
+
+@media (max-width: 991px) {
+    .netflix-hero {
+        padding: 4rem 1.25rem 2rem 1.25rem;
+        min-height: 380px;
+    }
+    .netflix-section {
+        padding: 1rem 1.25rem;
+    }
+    .pbl-stepper {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* ============================================================================
+   กระดานโครงงานสไตล์ PADLET (Padlet Wall & Shelf)
+   ============================================================================ */
+.padlet-board-header {
+    background: linear-gradient(135deg, rgba(28, 28, 36, 0.95), rgba(18, 18, 24, 0.95));
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    padding: 1.15rem 1.5rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.padlet-brand-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ff2a6d 0%, #e50914 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(255, 42, 109, 0.4);
+    flex-shrink: 0;
+}
+
+.padlet-search-group {
+    width: 240px;
+}
+
+.btn-padlet-post {
+    background: linear-gradient(135deg, #ff2a6d 0%, #e50914 100%);
+    color: #fff !important;
+    border: none;
+    border-radius: 50px;
+    box-shadow: 0 4px 14px rgba(255, 42, 109, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-padlet-post:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 42, 109, 0.55);
+}
+
+/* พื้นหลังกระดานลายจุดสไตล์ Padlet */
+.padlet-canvas {
+    background-color: #11131a;
+    background-image:
+        radial-gradient(rgba(255, 255, 255, 0.13) 1.25px, transparent 1.25px),
+        radial-gradient(circle at 15% 20%, rgba(229, 9, 20, 0.07), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(66, 133, 244, 0.07), transparent 40%);
+    background-size: 24px 24px, 100% 100%, 100% 100%;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    padding: 1.5rem;
+    min-height: 68vh;
+    position: relative;
+}
+
+/* การ์ดโพสต์บนกระดาน Padlet */
+.padlet-card {
+    background: #1c1e26;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    position: relative;
+}
+
+.padlet-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6);
+    border-color: rgba(255, 255, 255, 0.24);
+}
+
+/* แถบสีด้านบนของการ์ดแต่ละใบสไตล์ Padlet */
+.padlet-card-top-bar {
+    height: 8px;
+    width: 100%;
+}
+
+.padlet-theme-crimson .padlet-card-top-bar { background: linear-gradient(90deg, #ff2a6d, #e50914); }
+.padlet-theme-sky .padlet-card-top-bar { background: linear-gradient(90deg, #00d2ff, #3a7bd5); }
+.padlet-theme-amber .padlet-card-top-bar { background: linear-gradient(90deg, #f7971e, #ffd200); }
+.padlet-theme-emerald .padlet-card-top-bar { background: linear-gradient(90deg, #11998e, #38ef7d); }
+.padlet-theme-violet .padlet-card-top-bar { background: linear-gradient(90deg, #8e2de2, #4a00e0); }
+.padlet-theme-rose .padlet-card-top-bar { background: linear-gradient(90deg, #ff758c, #ff7eb3); }
+
+.padlet-card-body {
+    padding: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+/* จุดเลือกสีการ์ด */
+.padlet-color-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 4px 8px;
+    border-radius: 50px;
+}
+
+.padlet-color-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    transition: transform 0.15s ease;
+}
+
+.padlet-color-dot:hover,
+.padlet-color-dot.active {
+    transform: scale(1.28);
+    border-color: #fff;
+}
+
+/* พรีวิวคลิปวิดีโอบนการ์ด Padlet */
+.padlet-media-preview {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0d0e12;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    margin-bottom: 0.85rem;
+}
+
+.padlet-media-preview img {
+    width: 100%;
+    height: 155px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+}
+
+.padlet-media-preview:hover img {
+    transform: scale(1.04);
+}
+
+.padlet-media-play-badge {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 2.2rem;
+    text-decoration: none;
+}
+
+/* ส่วนท้ายการ์ด: กดหัวใจ & คอมเมนต์ */
+.padlet-card-footer {
+    background: rgba(12, 13, 18, 0.65);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0.85rem 1.2rem;
+}
+
+.btn-padlet-like {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #e0e0e0;
+    border-radius: 50px;
+    padding: 4px 13px;
+    font-size: 0.84rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.btn-padlet-like:hover {
+    background: rgba(255, 42, 109, 0.15);
+    border-color: #ff2a6d;
+    color: #fff;
+}
+
+.btn-padlet-like.liked {
+    background: rgba(255, 42, 109, 0.22);
+    border-color: #ff2a6d;
+    color: #ff4d88;
+    font-weight: 600;
+}
+
+.padlet-comments-list {
+    max-height: 150px;
+    overflow-y: auto;
+    margin-top: 0.65rem;
+    padding-right: 4px;
+}
+
+.padlet-comment-item {
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 10px;
+    padding: 6px 10px;
+    margin-bottom: 6px;
+    font-size: 0.82rem;
+}
+
+/* มุมมอง Padlet Shelf (5 คอลัมน์ตามขั้นตอน PBL) */
+.padlet-shelf-wrapper {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(285px, 1fr));
+    gap: 1.15rem;
+    overflow-x: auto;
+    padding-bottom: 0.75rem;
+}
+
+.padlet-shelf-column {
+    background: rgba(22, 24, 32, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    max-height: 78vh;
+}
+
+.padlet-shelf-header {
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.85rem;
+    border-bottom: 2px solid rgba(229, 9, 20, 0.5);
+}
+
+.padlet-shelf-cards {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding-right: 4px;
+}
+
+.padlet-mini-note {
+    background: #232634;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 0.95rem;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.padlet-mini-note:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 42, 109, 0.6);
+}
+
+/* ปุ่มบวก (+) ลอยบนกระดานสไตล์ Padlet */
+.padlet-floating-add {
+    position: sticky;
+    bottom: 24px;
+    left: 24px;
+    z-index: 20;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff2a6d 0%, #e50914 100%);
+    color: #fff;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    box-shadow: 0 8px 24px rgba(255, 42, 109, 0.55);
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.padlet-floating-add:hover {
+    transform: scale(1.1) rotate(90deg);
+}
+
+/* ============================================================================
+   UI POLISH & GLOBAL ANIMATIONS (เอฟเฟกต์เคลื่อนไหวและหน้าต่างแจ้งเตือนทั้งระบบ)
+   ============================================================================ */
+@keyframes elawViewFadeInUp {
+    0% {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes elawCardAppear {
+    0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes elawDialogPop {
+    0% {
+        opacity: 0;
+        transform: scale(0.84) translateY(14px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* แอนิเมชันเมื่อสลับหน้าจอ */
+.elaw-view-section:not(.d-none) {
+    animation: elawViewFadeInUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* แอนิเมชันการ์ดบทเรียนและการ์ดกระดาน Padlet */
+.episode-card,
+.padlet-card,
+.question-card,
+.elaw-panel {
+    animation: elawCardAppear 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.elaw-panel {
+    background: linear-gradient(160deg, rgba(32, 33, 40, 0.94), rgba(22, 23, 28, 0.96));
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.elaw-panel:hover {
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+
+/* เอฟเฟกต์ปุ่มกดมีมิติและเงาสะท้อน */
+.btn-netflix-red,
+.btn-netflix-play {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.btn-netflix-red:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(229, 9, 20, 0.45);
+}
+
+.btn-netflix-red:active,
+.btn-netflix-play:active {
+    transform: translateY(0) scale(0.97);
+}
+
+/* ปรับแต่ง Scrollbar ให้เข้ากับธีมมืดทั้งระบบ */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0f1014;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #333642;
+    border-radius: 50px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--elaw-red);
+}
+
+/* หน้าต่าง Custom Alert & Confirm สไตล์ Dark Cinema แทนที่ Alert เดิมของเบราว์เซอร์ */
+.elaw-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2050;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    animation: fadeIn 0.2s ease;
+}
+
+.elaw-dialog-box {
+    background: linear-gradient(155deg, #222430 0%, #15161e 100%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 410px;
+    padding: 1.85rem 1.65rem;
+    text-align: center;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.8), 0 0 28px rgba(229, 9, 20, 0.15);
+    animation: elawDialogPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.elaw-dialog-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    margin: 0 auto 1rem auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.9rem;
+}
+
+.elaw-dialog-icon.confirm {
+    background: rgba(255, 184, 0, 0.15);
+    border: 2px solid rgba(255, 184, 0, 0.5);
+    color: #ffc107;
+    box-shadow: 0 0 20px rgba(255, 184, 0, 0.25);
+}
+
+.elaw-dialog-icon.success {
+    background: rgba(70, 211, 105, 0.15);
+    border: 2px solid rgba(70, 211, 105, 0.55);
+    color: #46d369;
+    box-shadow: 0 0 20px rgba(70, 211, 105, 0.25);
+}
+
+.elaw-dialog-icon.warning {
+    background: rgba(229, 9, 20, 0.16);
+    border: 2px solid rgba(229, 9, 20, 0.55);
+    color: #ff4d57;
+    box-shadow: 0 0 20px rgba(229, 9, 20, 0.25);
+}
+
+/* ============================================================================
+   RESPONSIVE LOGIN MODAL & MOBILE / TABLET POLISH
+   ============================================================================ */
+.elaw-login-modal .modal-dialog {
+    max-width: 440px;
+}
+
+.elaw-login-modal .modal-content {
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.elaw-google-btn {
+    width: 100%;
+    min-height: 52px;
+    padding: 0.85rem 1.15rem;
+    border-radius: 10px;
+    font-size: clamp(0.95rem, 2.8vw, 1.08rem);
+    line-height: 1.3;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.elaw-google-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(255, 255, 255, 0.14) !important;
+}
+
+.elaw-google-btn:active {
+    transform: scale(0.98);
+}
+
+.table-responsive {
+    -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 767.98px) {
+    .padlet-board-header {
+        padding: 1rem;
+    }
+    .padlet-search-group {
+        width: 100%;
+    }
+    .padlet-canvas {
+        padding: 1rem;
+        border-radius: 14px;
+    }
+    .elaw-panel {
+        padding: 1.1rem;
+    }
+    .netflix-hero {
+        padding: 2.75rem 1.1rem 1.75rem 1.1rem;
+        min-height: 340px;
+    }
+    .netflix-section {
+        padding: 0.85rem 1rem 1.25rem 1rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .elaw-logo {
+        font-size: 1.3rem;
+    }
+    .elaw-login-modal .modal-dialog {
+        margin: 0.75rem auto;
+        max-width: calc(100% - 1.5rem);
+    }
+    .elaw-login-modal .modal-body {
+        padding: 1.5rem 1.15rem !important;
+    }
+    .elaw-google-btn {
+        gap: 0.65rem !important;
+        padding: 0.78rem 0.9rem;
+    }
+    .netflix-hero .d-flex.flex-wrap {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .netflix-hero .btn-netflix-play,
+    .netflix-hero .btn-netflix-red,
+    .netflix-hero .btn-netflix-secondary {
+        justify-content: center;
+        width: 100%;
+    }
+    .pbl-stepper {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+    .pbl-step-tab {
+        padding: 0.65rem 0.45rem;
+        font-size: 0.84rem;
+    }
+    .board-step-pill {
+        font-size: 0.68rem;
+        padding: 4px 2px;
+    }
+    .gemini-fab-container {
+        bottom: 16px;
+        right: 16px;
+    }
+    .gemini-fab-circle {
+        width: 52px;
+        height: 52px;
+        font-size: 1.4rem;
+    }
+    .elaw-dialog-box {
+        padding: 1.4rem 1.15rem;
+        border-radius: 16px;
+    }
+    .teacher-scores-toolbar {
+        width: 100%;
+    }
+    .teacher-scores-toolbar > * {
+        width: 100%;
+    }
+    .teacher-scores-toolbar .btn-group > button {
+        width: 100%;
+    }
+}

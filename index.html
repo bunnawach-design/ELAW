@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="th" data-bs-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELaw | ระบบจัดการเรียนรู้ พ.ร.บ.ว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- ====================================================================
+         NAVBAR สำหรับนักเรียน
+         ==================================================================== -->
+    <nav class="navbar navbar-expand-xl sticky-top elaw-navbar">
+        <div class="container-fluid px-lg-4">
+            <a class="elaw-logo me-4 text-nowrap" href="#"
+                onclick="window.elawApp.switchView('lessons'); return false;">
+                <i class="bi bi-shield-fill-exclamation"></i> ELAW
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                data-bs-target="#elawNavbarContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="elawNavbarContent">
+                <!-- เมนูนำทางด้านซ้าย อยู่ระดับเดียวกันในแถวเดียว ไม่ตกบรรทัด -->
+                <ul class="navbar-nav me-auto mb-0 d-flex flex-nowrap align-items-center">
+                    <li class="nav-item">
+                        <a class="nav-link elaw-nav-link active" data-view="lessons"
+                            onclick="window.elawApp.switchView('lessons')">
+                            <i class="bi bi-play-btn-fill me-1 text-danger"></i> บทเรียน
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link elaw-nav-link" data-view="pbl" onclick="window.elawApp.switchView('pbl')">
+                            <i class="bi bi-people-fill me-1 text-warning"></i> กลุ่มของฉัน
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link elaw-nav-link" data-view="board"
+                            onclick="window.elawApp.switchView('board')">
+                            <i class="bi bi-kanban-fill me-1 text-info"></i> กระดานโครงงาน
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link elaw-nav-link" data-view="exams"
+                            onclick="window.elawApp.switchView('exams')">
+                            <i class="bi bi-journal-check me-1 text-success"></i> แบบทดสอบ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link elaw-nav-link" data-view="survey"
+                            onclick="window.elawApp.switchView('survey')">
+                            <i class="bi bi-star-fill me-1 text-warning"></i> ความพึงพอใจ
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- แถบด้านขวา: ข้อมูลโปรไฟล์ / ปุ่ม Login ชิดขวาแถวเดียว ไม่ซ้อนทับ -->
+                <div class="ms-auto d-flex align-items-center gap-2 flex-nowrap elaw-nav-actions">
+                    <a href="teacher-login.html" class="btn btn-sm btn-outline-secondary text-light text-nowrap">
+                        <i class="bi bi-person-workspace me-1"></i> สำหรับครูผู้สอน
+                    </a>
+
+                    <!-- ปุ่ม Login ผ่าน Gmail สำหรับนักเรียน -->
+                    <div id="nav-guest-area">
+                        <button class="btn btn-netflix-red btn-sm px-3 py-2 text-nowrap"
+                            onclick="window.elawApp.openLoginModal()">
+                            <i class="bi bi-google me-1"></i> เข้าสู่ระบบด้วย Gmail
+                        </button>
+                    </div>
+
+                    <!-- ข้อมูลผู้ใช้งาน ชิดขวาเป็นระเบียบ -->
+                    <div id="nav-user-area"
+                        class="d-none d-flex align-items-center gap-2 bg-dark px-3 py-1 rounded-pill border border-secondary text-nowrap">
+                        <img id="nav-user-avatar" src="" alt="Avatar" class="rounded-circle" width="28" height="28">
+                        <div class="lh-1 text-start">
+                            <div id="nav-user-name" class="small fw-semibold text-white"></div>
+                            <div id="nav-user-email" class="text-secondary" style="font-size: 0.72rem;"></div>
+                        </div>
+                        <button type="button"
+                            class="btn btn-sm btn-outline-danger rounded-pill px-2 py-1 ms-2 d-flex align-items-center gap-1"
+                            onclick="window.elawApp.handleLogout()" title="ออกจากระบบ">
+                            <i class="bi bi-box-arrow-right"></i>
+                            <span class="small fw-semibold">ออก</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ====================================================================
+         VIEW 1: หน้าเนื้อหาและวิดีโอสไตล์ NETFLIX (#view-lessons)
+         ==================================================================== -->
+    <main id="view-lessons" class="elaw-view-section">
+        <section class="netflix-hero">
+            <div class="container-fluid px-0">
+                <div class="col-12 col-lg-8 col-xl-7">
+                    <h1 class="hero-title">
+                        พ.ร.บ.ว่าด้วยการกระทำความผิดเกี่ยวกับคอมพิวเตอร์
+                    </h1>
+                    <p class="text-light opacity-75 mb-4 lh-lg"
+                        style="font-family: 'Sarabun', sans-serif; font-size: 1.05rem;">
+                        ศึกษานิยามสำคัญ ฐานความผิด มาตราสำคัญ อัตราโทษ และกรณีศึกษาภัยไซเบอร์ใกล้ตัวตาม
+                        พ.ร.บ.คอมพิวเตอร์ พร้อมทำกิจกรรมโครงงานละครสั้นร่วมกับเพื่อนในกลุ่ม
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <button class="btn-netflix-play" onclick="window.elawApp.openEpisodeModal('ep-101')">
+                            <i class="bi bi-play-fill fs-4"></i> เริ่มเรียน EP.1
+                        </button>
+                        <button class="btn-netflix-red" onclick="window.elawApp.switchView('pbl')">
+                            <i class="bi bi-people-fill"></i> สร้างกลุ่ม & ทำโครงงาน
+                        </button>
+                        <button class="btn-netflix-secondary" onclick="window.elawApp.switchView('board')">
+                            <i class="bi bi-kanban"></i> ดูกระดานโครงงานทุกกลุ่ม
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- แถบเลือกหมวดหมู่และค้นหา (เฉพาะ พ.ร.บ.คอมพิวเตอร์) -->
+        <section class="netflix-section pb-0 pt-3">
+            <div
+                class="d-flex flex-wrap justify-content-between align-items-center gap-3 bg-dark bg-opacity-50 p-3 rounded-3 border border-secondary border-opacity-25">
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-sm btn-netflix-red module-filter-btn" data-cat="all"
+                        onclick="window.elawApp.filterModule('all')">
+                        ทั้งหมด (พ.ร.บ.คอมพิวเตอร์)
+                    </button>
+                    <button class="btn btn-sm btn-netflix-secondary module-filter-btn" data-cat="cat-1"
+                        onclick="window.elawApp.filterModule('cat-1')">
+                        หมวด 1: นิยามและผู้ให้บริการ (ม.3, 15, 26)
+                    </button>
+                    <button class="btn btn-sm btn-netflix-secondary module-filter-btn" data-cat="cat-2"
+                        onclick="window.elawApp.filterModule('cat-2')">
+                        หมวด 2: ความผิดต่อระบบและข้อมูล (ม.5-13)
+                    </button>
+                    <button class="btn btn-sm btn-netflix-secondary module-filter-btn" data-cat="cat-3"
+                        onclick="window.elawApp.filterModule('cat-3')">
+                        หมวด 3: สแปม หลอกลวง และตัดต่อภาพ (ม.11, 14, 16)
+                    </button>
+                </div>
+                <div class="input-group" style="max-width: 300px;">
+                    <span class="input-group-text bg-black border-secondary text-secondary"><i
+                            class="bi bi-search"></i></span>
+                    <input type="text" id="lesson-search-input" class="form-control form-control-dark"
+                        placeholder="ค้นหาบทเรียน, มาตรา..." oninput="window.elawApp.renderNetflixLessons()">
+                </div>
+            </div>
+        </section>
+
+        <!-- รายการตอนเรียน -->
+        <div id="netflix-rows-container"></div>
+    </main>
+
+    <!-- ====================================================================
+         VIEW 2: หน้าสร้างกลุ่ม ดึงเพื่อนเข้ากลุ่ม และส่งงานโครงงาน 5 ขั้นตอน (#view-pbl)
+         ==================================================================== -->
+    <section id="view-pbl" class="elaw-view-section d-none py-4">
+        <div class="container">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                    <h2 class="fw-bold mb-1">กลุ่มของฉัน & กิจกรรมโครงงาน 5 ขั้นตอน</h2>
+                    <p class="text-secondary mb-0">สร้างกลุ่ม ดึงเพื่อนเข้ากลุ่ม และบันทึกความก้าวหน้าโครงงานละครสั้น
+                    </p>
+                </div>
+                <button class="btn btn-outline-info btn-sm" onclick="window.elawApp.switchView('board')">
+                    <i class="bi bi-kanban me-1"></i> ไปที่กระดานโครงงานรวมทุกกลุ่ม
+                </button>
+            </div>
+
+            <div id="student-pbl-main-area"></div>
+        </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 3: หน้ากระดานโครงงานสไตล์ Padlet (#view-board)
+         ==================================================================== -->
+    <section id="view-board" class="elaw-view-section d-none py-4">
+        <div class="container-fluid px-3 px-lg-5">
+            <!-- Padlet Top Header Bar -->
+            <div class="padlet-board-header mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="padlet-brand-icon">
+                            <i class="bi bi-pin-angle-fill"></i>
+                        </div>
+                        <div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <h2 class="fw-bold mb-0 text-white">กระดานโครงงาน (PBL Padlet Wall)</h2>
+                                <span id="padlet-group-count-badge" class="badge rounded-pill bg-danger">0 กลุ่ม</span>
+                            </div>
+                            <p class="text-secondary mb-0 small mt-1">
+                                พื้นที่แชร์ผลงานโครงงานละครสั้น 5 ขั้นตอน • กดหัวใจ <i
+                                    class="bi bi-heart-fill text-danger"></i> และคอมเมนต์แลกเปลี่ยนเรียนรู้ระหว่างกลุ่ม
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- เครื่องมือสลับมุมมองแบบ Padlet + ค้นหา + ปุ่มโพสต์ -->
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <div class="input-group input-group-sm padlet-search-group">
+                            <span class="input-group-text bg-dark border-secondary text-secondary">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" id="padlet-search-input"
+                                class="form-control bg-dark text-white border-secondary"
+                                placeholder="ค้นหากลุ่ม, ชื่อเรื่อง, มาตรา..."
+                                oninput="window.elawApp.renderPblSharedBoard()">
+                        </div>
+
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" id="btn-padlet-mode-wall" class="btn btn-netflix-red"
+                                onclick="window.elawApp.setPadletViewMode('wall')">
+                                <i class="bi bi-grid-1x2-fill me-1"></i> กระดานรวม (Wall)
+                            </button>
+                            <button type="button" id="btn-padlet-mode-shelf" class="btn btn-netflix-secondary"
+                                onclick="window.elawApp.setPadletViewMode('shelf')">
+                                <i class="bi bi-layout-three-columns me-1"></i> แยก 5 ขั้นตอน (Shelf)
+                            </button>
+                        </div>
+
+                        <button class="btn btn-padlet-post btn-sm px-3 py-2 fw-semibold"
+                            onclick="window.elawApp.switchView('pbl')">
+                            <i class="bi bi-plus-lg me-1"></i> โพสต์ / อัปเดตงานกลุ่ม
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- พื้นที่กระดาน Padlet Canvas -->
+            <div id="pbl-shared-board-container" class="padlet-canvas"></div>
+        </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 4: หน้าแบบทดสอบก่อนเรียน - หลังเรียน (#view-exams)
+         ==================================================================== -->
+    <section id="view-exams" class="elaw-view-section d-none py-4">
+        <div class="container">
+            <!-- แจ้งเตือนเมื่อยังไม่ได้ Login -->
+            <div id="exam-login-required" class="d-none">
+                <div class="elaw-panel text-center py-5">
+                    <i class="bi bi-shield-lock-fill display-4 text-danger d-block mb-3"></i>
+                    <h4 class="fw-bold mb-2">กรุณาเข้าสู่ระบบก่อนทำแบบทดสอบ</h4>
+                    <p class="text-secondary mb-4">คุณต้องเข้าสู่ระบบด้วย Gmail ก่อนเท่านั้น
+                        จึงจะสามารถทำแบบทดสอบและบันทึกคะแนนได้</p>
+                    <button class="btn btn-netflix-red px-4 py-2" onclick="window.elawApp.openLoginModal()">
+                        <i class="bi bi-google me-2"></i>เข้าสู่ระบบด้วย Gmail
+                    </button>
+                </div>
+            </div>
+
+            <!-- เนื้อหาแบบทดสอบ (แสดงเฉพาะเมื่อ Login แล้ว) -->
+            <div id="exam-content-area">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-1">แบบทดสอบ</h2>
+                        <p class="text-secondary mb-0">แบบทดสอบปรนัย 4 ตัวเลือก จำนวน 20 ข้อ</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button id="btn-tab-pretest" class="btn btn-netflix-red"
+                            onclick="window.elawApp.switchExamType('pretest')">
+                            แบบทดสอบก่อนเรียน
+                        </button>
+                        <button id="btn-tab-posttest" class="btn btn-netflix-secondary"
+                            onclick="window.elawApp.switchExamType('posttest')">
+                            แบบทดสอบหลังเรียน
+                        </button>
+                    </div>
+                </div>
+
+                <div id="exam-user-score-summary"></div>
+
+                <form onsubmit="window.elawApp.submitExam(event)">
+                    <div id="exam-questions-container"></div>
+                    <div class="text-end mt-4">
+                        <button type="submit" class="btn btn-netflix-red btn-lg px-5">
+                            <i class="bi bi-send-check-fill me-2"></i> ส่งคำตอบ
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 5: หน้าแบบประเมินความพึงพอใจ (#view-survey)
+         ==================================================================== -->
+    <section id="view-survey" class="elaw-view-section d-none py-4">
+        <div class="container">
+            <!-- แจ้งเตือนเมื่อยังไม่ได้ Login -->
+            <div id="survey-login-required" class="d-none">
+                <div class="elaw-panel text-center py-5">
+                    <i class="bi bi-shield-lock-fill display-4 text-warning d-block mb-3"></i>
+                    <h4 class="fw-bold mb-2">กรุณาเข้าสู่ระบบก่อนทำแบบประเมิน</h4>
+                    <p class="text-secondary mb-4">คุณต้องเข้าสู่ระบบด้วย Gmail ก่อนเท่านั้น
+                        จึงจะสามารถส่งแบบประเมินความพึงพอใจได้</p>
+                    <button class="btn btn-netflix-red px-4 py-2" onclick="window.elawApp.openLoginModal()">
+                        <i class="bi bi-google me-2"></i>เข้าสู่ระบบด้วย Gmail
+                    </button>
+                </div>
+            </div>
+
+            <!-- แบบประเมิน (แสดงเฉพาะเมื่อ Login แล้ว) -->
+            <div id="survey-content-area">
+                <div class="mb-4">
+                    <h2 class="fw-bold mb-1">แบบประเมินความพึงพอใจ</h2>
+                    <p class="text-secondary mb-0">ประเมินความพึงพอใจต่อบทเรียนและกิจกรรมโครงงาน</p>
+                </div>
+
+                <form class="elaw-panel" onsubmit="window.elawApp.submitSatisfactionSurvey(event)">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle">
+                            <thead>
+                                <tr class="text-danger">
+                                    <th style="min-width: 300px;">รายการประเมิน</th>
+                                    <th class="text-center">5<br><span
+                                            class="small text-secondary fw-normal">มากที่สุด</span></th>
+                                    <th class="text-center">4<br><span class="small text-secondary fw-normal">มาก</span>
+                                    </th>
+                                    <th class="text-center">3<br><span
+                                            class="small text-secondary fw-normal">ปานกลาง</span></th>
+                                    <th class="text-center">2<br><span
+                                            class="small text-secondary fw-normal">น้อย</span></th>
+                                    <th class="text-center">1<br><span
+                                            class="small text-secondary fw-normal">น้อยที่สุด</span></th>
+                                </tr>
+                            </thead>
+                            <tbody id="survey-items-tbody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label fw-semibold">ข้อเสนอแนะเพิ่มเติม</label>
+                        <textarea id="survey-suggestion-input" rows="3" class="form-control form-control-dark"
+                            placeholder="ความคิดเห็นเพิ่มเติม..."></textarea>
+                    </div>
+
+                    <div class="text-end mt-4">
+                        <button type="submit" class="btn btn-netflix-red px-4 py-2">
+                            <i class="bi bi-check-circle-fill me-1"></i> ส่งแบบประเมิน
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- ====================================================================
+         ปุ่มคลิกเข้า GEMINI GEMS มุมขวาล่าง (ทรงกลม และสามารถกดซ่อนได้)
+         ==================================================================== -->
+    <div id="gemini-fab-wrapper" class="gemini-fab-container">
+        <button type="button" class="gemini-fab-close" onclick="window.elawApp.toggleGeminiFab(false)" title="ซ่อนปุ่ม">
+            <i class="bi bi-x"></i>
+        </button>
+        <button type="button" class="gemini-fab-circle" onclick="window.elawApp.openGeminiGemsDirect()"
+            title="เข้าใช้งาน Gemini Gems">
+            <i class="bi bi-stars"></i>
+        </button>
+    </div>
+
+    <!-- แถบดึงปุ่ม Gemini Gems ที่ซ่อนอยู่ชิดขอบขวาหน้าจอ -->
+    <button type="button" id="gemini-restore-btn" class="gemini-restore-pill d-none"
+        onclick="window.elawApp.toggleGeminiFab(true)" title="คลิกเพื่อเปิดปุ่ม AI Gemini Gems">
+        <i class="bi bi-chevron-left gemini-edge-arrow"></i>
+        <i class="bi bi-stars text-warning"></i>
+        <span class="gemini-edge-label">AI Gem</span>
+    </button>
+
+    <!-- ====================================================================
+         MODAL 1: หน้าต่างดูวิดีโอและเนื้อหาบทเรียน
+         ==================================================================== -->
+    <div class="modal fade" id="episodePlayerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content bg-dark text-light border-secondary">
+                <div class="modal-header border-secondary">
+                    <div>
+                        <span id="modal-ep-badge" class="badge bg-danger mb-1"></span>
+                        <h5 id="modal-ep-title" class="modal-title fw-bold"></h5>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div class="ratio ratio-16x9 bg-black">
+                        <iframe id="modal-ep-video" src="" title="ELaw Video Player" allowfullscreen></iframe>
+                    </div>
+                    <div class="p-4">
+                        <div class="mb-3">
+                            <h6 class="text-secondary small fw-bold mb-2">มาตราที่เกี่ยวข้อง:</h6>
+                            <div id="modal-ep-sections"></div>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-lg-7">
+                                <div class="elaw-panel h-100">
+                                    <h5 class="text-danger fw-bold mb-3"><i
+                                            class="bi bi-book-half me-2"></i>เนื้อหาบทเรียน</h5>
+                                    <div id="modal-ep-fullcontent" class="lh-lg"
+                                        style="font-family: 'Sarabun', sans-serif;"></div>
+                                </div>
+                            </div>
+                            <div class="col-lg-5">
+                                <div class="elaw-panel mb-3 border-start border-4 border-success">
+                                    <h6 class="fw-bold text-success mb-2"><i
+                                            class="bi bi-check2-circle me-1"></i>สรุปสาระสำคัญ</h6>
+                                    <ul id="modal-ep-takeaways" class="small mb-0 ps-3 lh-lg"
+                                        style="font-family: 'Sarabun', sans-serif;"></ul>
+                                </div>
+                                <div class="elaw-panel border-start border-4 border-warning">
+                                    <h6 class="fw-bold text-warning mb-2"><i
+                                            class="bi bi-lightbulb me-1"></i>ตัวอย่างสถานการณ์</h6>
+                                    <p id="modal-ep-casestudy" class="small mb-0 lh-base"
+                                        style="font-family: 'Sarabun', sans-serif;"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================
+         MODAL 2: ดูรายละเอียดโครงงานทั้ง 5 ขั้นตอนของแต่ละกลุ่มบนกระดาน PBL
+         ==================================================================== -->
+    <div class="modal fade" id="groupDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content bg-dark text-light border-secondary">
+                <div class="modal-header border-secondary">
+                    <h5 id="group-detail-modal-title" class="modal-title fw-bold"></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div id="group-detail-modal-body" class="modal-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================
+         MODAL 3: เข้าสู่ระบบสำหรับนักเรียน (ผ่าน Google / Gmail เท่านั้น)
+         ==================================================================== -->
+    <div class="modal fade elaw-login-modal" id="gmailLoginModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-secondary shadow-lg">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-google text-danger me-2"></i>เข้าสู่ระบบนักเรียน
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <div class="my-3">
+                        <div class="display-5 text-danger mb-3"><i class="bi bi-shield-lock-fill"></i></div>
+                        <h5 class="fw-bold mb-2">เข้าสู่ระบบด้วยบัญชี Google (Gmail)</h5>
+                        <p class="text-secondary small mb-4">
+                            ใช้บัญชี Gmail ของคุณเพื่อเข้าเรียน ทำกิจกรรมโครงงานละครสั้น และบันทึกคะแนนสอบ
+                        </p>
+                    </div>
+
+                    <div class="d-grid mb-3">
+                        <button type="button"
+                            class="btn btn-light fw-bold elaw-google-btn d-flex align-items-center justify-content-center gap-3 shadow-sm"
+                            onclick="window.elawApp.handleGoogleOAuthLogin()">
+                            <svg width="22" height="22" viewBox="0 0 24 24">
+                                <path fill="#4285F4"
+                                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                                <path fill="#34A853"
+                                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
+                                <path fill="#FBBC05"
+                                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
+                                <path fill="#EA4335"
+                                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" />
+                            </svg>
+                            <span>เข้าสู่ระบบด้วย Google (Gmail)</span>
+                        </button>
+                    </div>
+
+                    <div class="text-secondary small">
+                        ระบบจะดึงชื่อ อีเมล และรูปโปรไฟล์จาก Google โดยอัตโนมัติ
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="elaw-toast-container" class="toast-container position-fixed top-0 end-0 p-3"
+        style="z-index: 1090;"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/supabase-service.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

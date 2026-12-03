@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="th" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELaw | เข้าสู่ระบบสำหรับครูผู้สอน</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .teacher-login-container {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem 1rem;
+            background: radial-gradient(circle at top, rgba(229, 9, 20, 0.12) 0%, #141414 70%);
+        }
+        .teacher-card {
+            background-color: #1c1c1c;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 440px;
+            padding: 2.25rem 1.85rem;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.8);
+        }
+        @media (max-width: 575.98px) {
+            .teacher-login-container {
+                padding: 1rem 0.75rem;
+            }
+            .teacher-card {
+                padding: 1.65rem 1.25rem;
+                border-radius: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="teacher-login-container">
+        <div class="teacher-card">
+            <div class="text-center mb-4">
+                <a class="elaw-logo justify-content-center mb-2" href="index.html">
+                    <i class="bi bi-shield-fill-exclamation"></i> ELAW
+                </a>
+                <span class="badge bg-danger px-3 py-1 fs-6 fw-semibold">
+                    <i class="bi bi-person-workspace me-1"></i> ระบบสำหรับครูผู้สอน
+                </span>
+                <p class="text-secondary small mt-3 mb-0">
+                    เข้าสู่ระบบเพื่อจัดการโครงงาน PBL, ตรวจให้คะแนน Rubric, ดูสถิติคะแนนสอบ และตั้งค่าระบบ
+                </p>
+            </div>
+
+            <!-- ปุ่มล็อกอินผ่าน Google สำหรับครูเท่านั้น (ไม่มีช่องกรอกฟอร์ม) -->
+            <div class="d-grid my-4">
+                <button type="button" class="btn btn-light fw-bold elaw-google-btn d-flex align-items-center justify-content-center gap-3 shadow" onclick="window.teacherLoginApp.loginWithGoogle()">
+                    <svg width="24" height="24" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                    </svg>
+                    <span>เข้าสู่ระบบด้วย Google (Gmail)</span>
+                </button>
+            </div>
+
+            <div class="text-center text-secondary small mb-2">
+                ระบบจะตรวจสอบสิทธิ์ครูผู้สอนจากบัญชี Google โดยอัตโนมัติ
+            </div>
+
+            <div class="text-center mt-4 pt-3 border-top border-secondary border-opacity-25">
+                <a href="index.html" class="text-secondary small text-decoration-none">
+                    <i class="bi bi-arrow-left me-1"></i> กลับไปยังหน้าหลักนักเรียน
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div id="elaw-toast-container" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1090;"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/supabase-service.js"></script>
+    <script>
+        class TeacherLoginApp {
+            async init() {
+                const sessionUser = await window.elawService.checkAuthSession();
+                const isVerified = sessionStorage.getItem('ELAW_TEACHER_SESSION_VERIFIED') === 'true';
+                const pendingOAuth = sessionStorage.getItem('ELAW_PENDING_TEACHER_OAUTH') === 'true';
+
+                if (sessionUser && (isVerified || pendingOAuth)) {
+                    sessionStorage.removeItem('ELAW_PENDING_TEACHER_OAUTH');
+                    const email = (sessionUser.email || '').toLowerCase();
+                    const allowedEmails = (window.ELAW_CONFIG?.TEACHER_EMAILS || []).map(e => e.toLowerCase());
+
+                    if (allowedEmails.includes(email)) {
+                        sessionUser.role = 'teacher';
+                        window.elawService.currentUser = sessionUser;
+                        localStorage.setItem('ELAW_CURRENT_USER', JSON.stringify(sessionUser));
+                        sessionStorage.setItem('ELAW_TEACHER_SESSION_VERIFIED', 'true');
+                        window.location.replace('teacher.html');
+                    } else {
+                        this.showToast('บัญชี Gmail นี้ไม่มีสิทธิ์เข้าถึงระบบสำหรับครูผู้สอน', 'danger');
+                    }
+                }
+            }
+
+            async loginWithGoogle() {
+                try {
+                    sessionStorage.setItem('ELAW_PENDING_TEACHER_OAUTH', 'true');
+                    await window.elawService.signInWithGoogle();
+                } catch (err) {
+                    sessionStorage.removeItem('ELAW_PENDING_TEACHER_OAUTH');
+                    this.showToast('ไม่สามารถเชื่อมต่อ Google OAuth ผ่าน Supabase ได้ในขณะนี้ กรุณาตรวจสอบการตั้งค่า Supabase Auth', 'danger');
+                }
+            }
+
+            async loginWithGmailOnly(e) {
+                e.preventDefault();
+                const email = document.getElementById('teacher-email').value.trim().toLowerCase();
+                await this.performTeacherGmailLogin(email);
+            }
+
+            async performTeacherGmailLogin(rawEmail) {
+                const email = (rawEmail || '').trim().toLowerCase();
+                if (!email) {
+                    this.showToast('กรุณากรอกอีเมล Gmail ครูผู้สอน', 'warning');
+                    return;
+                }
+
+                const allowedEmails = (window.ELAW_CONFIG?.TEACHER_EMAILS || []).map(x => x.toLowerCase());
+                if (!allowedEmails.includes(email)) {
+                    this.showToast('บัญชี Gmail นี้ไม่มีสิทธิ์เข้าถึงระบบสำหรับครูผู้สอน', 'danger');
+                    return;
+                }
+
+                const fullName = window.ELAW_CONFIG?.COURSE_INFO?.researcher
+                    ? `อ.${window.ELAW_CONFIG.COURSE_INFO.researcher}`
+                    : 'อ.บรรณวัชร บำรุง';
+
+                try {
+                    sessionStorage.setItem('ELAW_TEACHER_SESSION_VERIFIED', 'true');
+                    await window.elawService.signInWithGmailForm({
+                        email,
+                        fullName,
+                        role: 'teacher'
+                    });
+                    this.showToast('เข้าสู่ระบบสำเร็จ กำลังพาไปยังหน้าจัดการครูผู้สอน...', 'success');
+                    setTimeout(() => {
+                        window.location.replace('teacher.html');
+                    }, 350);
+                } catch (err) {
+                    sessionStorage.removeItem('ELAW_TEACHER_SESSION_VERIFIED');
+                    this.showToast(err.message, 'danger');
+                }
+            }
+
+            showToast(message, type = 'info') {
+                const container = document.getElementById('elaw-toast-container');
+                if (!container) return;
+                const bgClass = type === 'success' ? 'bg-success' : type === 'warning' ? 'bg-warning text-dark' : 'bg-danger';
+                const toastEl = document.createElement('div');
+                toastEl.className = `toast align-items-center text-white ${bgClass} border-0 show mb-2`;
+                const wrapper = document.createElement('div');
+                wrapper.className = 'd-flex';
+                const body = document.createElement('div');
+                body.className = 'toast-body fw-medium';
+                body.textContent = String(message || '');
+                const closeBtn = document.createElement('button');
+                closeBtn.type = 'button';
+                closeBtn.className = 'btn-close btn-close-white me-2 m-auto';
+                closeBtn.addEventListener('click', () => toastEl.remove());
+                wrapper.appendChild(body);
+                wrapper.appendChild(closeBtn);
+                toastEl.appendChild(wrapper);
+                container.appendChild(toastEl);
+                setTimeout(() => toastEl.remove(), 4000);
+            }
+        }
+        window.teacherLoginApp = new TeacherLoginApp();
+        document.addEventListener('DOMContentLoaded', () => window.teacherLoginApp.init());
+    </script>
+</body>
+</html>
+

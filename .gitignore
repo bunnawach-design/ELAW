@@ -1,0 +1,24 @@
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Node & Logs
+node_modules/
+npm-debug.log*
+*.log
+
+# Microsoft Office temporary lock files
+~$*
+*.tmp
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
