@@ -13,7 +13,7 @@
     --elaw-green: #46d369;
     --elaw-text: #ffffff;
     --elaw-muted: #b3b3b3;
-    --gemini-gradient: linear-gradient(135deg, #4285F4 0%, #9B72CB 50%, #D96570 100%);
+    --gemini-gradient: linear-gradient(135deg, #E50914 0%, #99060d 100%);
 }
 
 * {
@@ -508,13 +508,13 @@ body {
     font-size: 0.84rem;
 }
 
-/* ปุ่มลอย Gemini Gems ทรงกลม สามารถกดซ่อนชิดขอบจอได้ */
+/* ปุ่มลอย ELaw AI Coach เข้ากับธีม Dark Cinema & Red */
 @keyframes geminiPulseGlow {
     0%, 100% {
-        box-shadow: 0 8px 26px rgba(66, 133, 244, 0.55), 0 0 16px rgba(155, 114, 203, 0.4);
+        box-shadow: 0 8px 24px rgba(229, 9, 20, 0.45), 0 0 14px rgba(229, 9, 20, 0.3);
     }
     50% {
-        box-shadow: 0 10px 34px rgba(155, 114, 203, 0.8), 0 0 26px rgba(66, 133, 244, 0.7);
+        box-shadow: 0 10px 32px rgba(229, 9, 20, 0.75), 0 0 22px rgba(229, 9, 20, 0.55);
     }
 }
 
@@ -547,38 +547,46 @@ body {
 }
 
 .gemini-fab-circle {
-    width: 60px;
-    height: 60px;
-    border-radius: 50% !important;
+    height: 50px;
+    padding: 0 18px;
+    border-radius: 50px !important;
     background: var(--gemini-gradient);
     color: #ffffff;
-    border: 2px solid rgba(255, 255, 255, 0.65);
-    display: flex;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.65rem;
+    gap: 8px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: 0.2px;
     animation: geminiPulseGlow 3.2s infinite ease-in-out;
     cursor: pointer;
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.2s ease;
     outline: none;
     position: relative;
 }
 
+.gemini-fab-circle i {
+    font-size: 1.2rem;
+}
+
 .gemini-fab-circle:hover {
-    transform: scale(1.13) rotate(8deg);
-    box-shadow: 0 14px 36px rgba(155, 114, 203, 0.9), 0 0 24px rgba(66, 133, 244, 0.75);
+    transform: translateY(-2px) scale(1.04);
+    background: linear-gradient(135deg, #ff1722 0%, #b80710 100%);
+    box-shadow: 0 12px 32px rgba(229, 9, 20, 0.78), 0 0 20px rgba(229, 9, 20, 0.55);
 }
 
 .gemini-fab-close {
     position: absolute;
-    top: -5px;
+    top: -7px;
     right: -5px;
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    background: #141418;
+    background: #141414;
     color: #ccc;
-    border: 1px solid rgba(255, 255, 255, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.35);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -596,15 +604,15 @@ body {
     transform: scale(1.18);
 }
 
-/* แถบปุ่ม AI Gem เมื่อถูกซ่อน: เกาะชิดติดขอบขวาหน้าจอ (Edge Docked Tab) */
+/* แถบปุ่ม ELaw AI เมื่อถูกซ่อน: เกาะชิดติดขอบขวาหน้าจอ */
 .gemini-restore-pill {
     position: fixed;
     bottom: 28px;
     right: 0;
     z-index: 1080;
-    background: linear-gradient(135deg, rgba(30, 32, 48, 0.96), rgba(66, 133, 244, 0.35));
+    background: linear-gradient(135deg, rgba(20, 20, 24, 0.96), rgba(184, 7, 16, 0.45));
     backdrop-filter: blur(12px);
-    border: 1.5px solid rgba(155, 114, 203, 0.75);
+    border: 1.5px solid rgba(229, 9, 20, 0.75);
     border-right: none;
     color: #fff;
     border-radius: 50px 0 0 50px;
@@ -615,9 +623,9 @@ body {
     align-items: center;
     gap: 6px;
     cursor: pointer;
-    box-shadow: -4px 6px 20px rgba(0, 0, 0, 0.65), 0 0 14px rgba(155, 114, 203, 0.35);
+    box-shadow: -4px 6px 20px rgba(0, 0, 0, 0.65), 0 0 14px rgba(229, 9, 20, 0.3);
     transform: translateX(52%);
-    opacity: 0.88;
+    opacity: 0.9;
     transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -626,7 +634,7 @@ body {
     transform: translateX(0);
     opacity: 1;
     color: #fff;
-    box-shadow: -6px 8px 26px rgba(155, 114, 203, 0.65);
+    box-shadow: -6px 8px 26px rgba(229, 9, 20, 0.55);
 }
 
 .gemini-edge-arrow {
@@ -1221,9 +1229,9 @@ body {
         right: 16px;
     }
     .gemini-fab-circle {
-        width: 52px;
-        height: 52px;
-        font-size: 1.4rem;
+        height: 44px;
+        padding: 0 14px;
+        font-size: 0.84rem;
     }
     .elaw-dialog-box {
         padding: 1.4rem 1.15rem;
@@ -1250,18 +1258,18 @@ body {
     width: min(410px, calc(100vw - 24px));
     height: min(600px, calc(100dvh - 48px));
     z-index: 1095;
-    background: #171820;
-    border: 1px solid rgba(155, 114, 203, 0.45);
-    border-radius: 18px;
+    background: #141414;
+    border: 1px solid rgba(229, 9, 20, 0.45);
+    border-radius: 16px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.85), 0 0 28px rgba(66, 133, 244, 0.22);
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.88), 0 0 26px rgba(229, 9, 20, 0.2);
     animation: elawDialogPop 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .elaw-ai-header {
-    background: linear-gradient(135deg, #273469 0%, #5b3b8c 55%, #8f2947 100%);
+    background: linear-gradient(135deg, #1f1f1f 0%, #5c060b 55%, #b80710 100%);
     padding: 0.85rem 1rem;
     display: flex;
     align-items: center;
@@ -1274,7 +1282,8 @@ body {
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.18);
+    background: rgba(229, 9, 20, 0.9);
+    border: 1px solid rgba(255, 255, 255, 0.3);
     display: flex;
     align-items: center;
     justify-content: center;

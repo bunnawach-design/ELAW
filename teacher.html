@@ -502,24 +502,25 @@
     </div>
 
     <!-- ====================================================================
-         ปุ่มคลิกเข้า GEMINI GEMS มุมขวาล่าง (ทรงกลม และสามารถกดซ่อนได้)
+         ปุ่มผู้ช่วย ELaw AI Coach มุมขวาล่าง (สามารถกดซ่อนชิดขอบจอได้)
          ==================================================================== -->
     <div id="gemini-fab-wrapper" class="gemini-fab-container">
         <button type="button" class="gemini-fab-close" onclick="window.elawApp.toggleGeminiFab(false)" title="ซ่อนปุ่ม">
             <i class="bi bi-x"></i>
         </button>
         <button type="button" class="gemini-fab-circle" onclick="window.elawApp.openGeminiGemsDirect()"
-            title="เข้าใช้งาน Gemini Gems">
-            <i class="bi bi-stars"></i>
+            title="เปิดผู้ช่วยกฎหมาย ELaw AI Coach">
+            <i class="bi bi-robot"></i>
+            <span>ELaw AI</span>
         </button>
     </div>
 
-    <!-- แถบดึงปุ่ม Gemini Gems ที่ซ่อนอยู่ชิดขอบขวาหน้าจอ -->
+    <!-- แถบดึงปุ่ม ELaw AI ที่ซ่อนอยู่ชิดขอบขวาหน้าจอ -->
     <button type="button" id="gemini-restore-btn" class="gemini-restore-pill d-none"
-        onclick="window.elawApp.toggleGeminiFab(true)" title="คลิกเพื่อเปิดปุ่ม AI Gemini Gems">
+        onclick="window.elawApp.toggleGeminiFab(true)" title="คลิกเพื่อเปิดผู้ช่วย ELaw AI Coach">
         <i class="bi bi-chevron-left gemini-edge-arrow"></i>
-        <i class="bi bi-stars text-warning"></i>
-        <span class="gemini-edge-label">AI Gem</span>
+        <i class="bi bi-robot text-danger"></i>
+        <span class="gemini-edge-label">ELaw AI</span>
     </button>
 
     <div id="elaw-toast-container" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1090;"></div>
