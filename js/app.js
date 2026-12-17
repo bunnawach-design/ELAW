@@ -15,6 +15,8 @@ class ElawApp {
         this.padletViewMode = 'wall';
         this.teacherScoresCache = [];
         this.teacherScoreFilter = 'all';
+        this.aiCoachMessages = [];
+        this.aiCoachLoading = false;
     }
 
     // ตรวจสอบสิทธิ์ครูผู้สอนอย่างเข้มงวด (หากไม่ได้รับอนุญาตจะล้างหน้าจอและส่งกลับหน้า Login ทันที)
@@ -2341,9 +2343,140 @@ class ElawApp {
     }
 
     async openGeminiGemsDirect() {
+        const drawer = document.getElementById('elaw-ai-drawer');
+        if (drawer) {
+            this.openAiCoachDrawer();
+            return;
+        }
         const url = this.sanitizeUrl(window.ELAW_CONFIG.GEMINI_GEMS_URL) || 'https://gemini.google.com/app';
         await window.elawService.logAction('open_gemini_gems', 'คลิกปุ่มเข้าใช้งาน Gemini Gems');
         window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    openAiCoachDrawer() {
+        const drawer = document.getElementById('elaw-ai-drawer');
+        if (!drawer) return;
+        drawer.classList.remove('d-none');
+
+        if (this.aiCoachMessages.length === 0) {
+            this.aiCoachMessages = [
+                {
+                    role: 'model',
+                    text: 'สวัสดีครับ! ผมคือ **ELaw AI Coach** 🤖⚖️\nผู้ช่วยประจำรายวิชา พ.ร.บ.คอมพิวเตอร์ พร้อมช่วยกลุ่มของคุณ:\n• อธิบายมาตราและอัตราโทษให้เข้าใจง่าย\n• คิดพล็อตเรื่องและวางโครงบทละครสั้น PBL\n• ตรวจความถูกต้องข้อกฎหมายเทียบเกณฑ์ Rubric 20 คะแนน\n\nเลือกกดปุ่มคำถามด่วนด้านบน หรือพิมพ์คำถามได้เลยครับ!'
+                }
+            ];
+            this.renderAiCoachMessages();
+        }
+        setTimeout(() => document.getElementById('elaw-ai-input')?.focus(), 80);
+        window.elawService.logAction('open_gemini_gems', 'เปิดหน้าต่างแชท ELaw AI Coach ในระบบ').catch(() => { });
+    }
+
+    closeAiCoachDrawer() {
+        document.getElementById('elaw-ai-drawer')?.classList.add('d-none');
+    }
+
+    resetAiCoachChat() {
+        this.aiCoachMessages = [];
+        this.openAiCoachDrawer();
+    }
+
+    askAiCoachPreset(promptText) {
+        const input = document.getElementById('elaw-ai-input');
+        if (input) input.value = promptText;
+        this.sendAiCoachMessage(promptText);
+    }
+
+    handleAiCoachSubmit(e) {
+        e.preventDefault();
+        const input = document.getElementById('elaw-ai-input');
+        if (!input) return;
+        const text = input.value.trim();
+        if (!text || this.aiCoachLoading) return;
+        this.sendAiCoachMessage(text);
+    }
+
+    async sendAiCoachMessage(text) {
+        const cleanText = (text || '').trim();
+        if (!cleanText || this.aiCoachLoading) return;
+
+        const input = document.getElementById('elaw-ai-input');
+        const sendBtn = document.getElementById('elaw-ai-send-btn');
+        if (input) input.value = '';
+
+        this.aiCoachMessages.push({ role: 'user', text: cleanText });
+        this.aiCoachLoading = true;
+        if (sendBtn) sendBtn.disabled = true;
+        this.renderAiCoachMessages();
+
+        try {
+            const res = await fetch('/api/ai-coach', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    messages: this.aiCoachMessages.filter(m => m.role === 'user' || m.role === 'model').slice(-16)
+                })
+            });
+            const data = await res.json().catch(() => ({}));
+            const replyText = data?.reply || 'ขออภัยครับ ระบบไม่สามารถตอบกลับได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง';
+            this.aiCoachMessages.push({ role: 'model', text: replyText });
+        } catch (err) {
+            this.aiCoachMessages.push({
+                role: 'model',
+                text: 'ไม่สามารถเชื่อมต่อผู้ช่วย AI ได้ในขณะนี้ กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองใหม่อีกครั้งครับ'
+            });
+        } finally {
+            this.aiCoachLoading = false;
+            if (sendBtn) sendBtn.disabled = false;
+            this.renderAiCoachMessages();
+            setTimeout(() => document.getElementById('elaw-ai-input')?.focus(), 50);
+        }
+    }
+
+    formatAiTextSafe(rawText) {
+        const escaped = this.escapeHtml(rawText || '');
+        return escaped
+            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.+?)\*/g, '<em>$1</em>')
+            .replace(/\n/g, '<br>');
+    }
+
+    renderAiCoachMessages() {
+        const container = document.getElementById('elaw-ai-messages');
+        if (!container) return;
+
+        let html = this.aiCoachMessages.map((msg, idx) => `
+            <div class="elaw-ai-msg ${msg.role === 'user' ? 'user' : 'model'}">
+                <div>${this.formatAiTextSafe(msg.text)}</div>
+                ${msg.role === 'model' && idx > 0 ? `
+                    <div class="text-end">
+                        <button type="button" class="btn btn-outline-secondary text-light elaw-ai-copy-btn"
+                            data-ai-idx="${idx}">
+                            <i class="bi bi-clipboard me-1"></i>คัดลอก
+                        </button>
+                    </div>
+                ` : ''}
+            </div>
+        `).join('');
+
+        if (this.aiCoachLoading) {
+            html += `
+                <div class="elaw-ai-msg model text-secondary">
+                    <span class="spinner-border spinner-border-sm me-2"></span>กำลังเรียบเรียงคำแนะนำ...
+                </div>
+            `;
+        }
+
+        container.innerHTML = html;
+        container.querySelectorAll('.elaw-ai-copy-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const msg = this.aiCoachMessages[Number(btn.dataset.aiIdx)];
+                if (msg && navigator.clipboard) {
+                    await navigator.clipboard.writeText(msg.text);
+                    this.showToast('คัดลอกข้อความเรียบร้อยแล้ว', 'success');
+                }
+            });
+        });
+        container.scrollTop = container.scrollHeight;
     }
 
     populateSettingsModal() {

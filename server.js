@@ -1,6 +1,20 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { generateAiCoachReply } = require('./api/ai-coach');
+
+// โหลดค่าจากไฟล์ .env ในเครื่อง (ถ้ามี) โดยไม่เขียนทับ Environment Variable หลัก
+try {
+    const envPath = path.join(__dirname, '.env');
+    if (fs.existsSync(envPath)) {
+        fs.readFileSync(envPath, 'utf8').split(/\r?\n/).forEach(line => {
+            const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+            if (match && process.env[match[1]] === undefined) {
+                process.env[match[1]] = match[2].replace(/^['"]|['"]$/g, '');
+            }
+        });
+    }
+} catch (e) { }
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -22,12 +36,14 @@ const MIME_TYPES = {
 // ไฟล์ที่ห้ามเปิดให้เข้าถึงผ่าน HTTP โดยตรง
 const BLOCKED_FILENAMES = new Set([
     'server.js',
+    'ai-coach.js',
     'supabase_schema.sql',
     'readme.md',
     'package.json',
     'package-lock.json',
     '.gitignore',
-    '.env'
+    '.env',
+    '.env.example'
 ]);
 
 const ALLOWED_EXTENSIONS = new Set(Object.keys(MIME_TYPES));
@@ -63,7 +79,49 @@ function sendError(res, statusCode, message) {
 }
 
 const server = http.createServer((req, res) => {
-    // อนุญาตเฉพาะ GET และ HEAD
+    const cleanUrlPath = (req.url || '/').split('?')[0];
+
+    // Endpoint สำหรับ ELaw AI Coach
+    if (cleanUrlPath === '/api/ai-coach') {
+        if (req.method !== 'POST') {
+            res.setHeader('Allow', 'POST');
+            sendError(res, 405, '405 Method Not Allowed');
+            return;
+        }
+        let body = '';
+        let aborted = false;
+        req.on('data', chunk => {
+            body += chunk;
+            if (body.length > 65536) {
+                aborted = true;
+                sendError(res, 413, '413 Payload Too Large');
+                req.destroy();
+            }
+        });
+        req.on('end', async () => {
+            if (aborted) return;
+            try {
+                const parsed = body ? JSON.parse(body) : {};
+                const result = await generateAiCoachReply(parsed.messages);
+                res.writeHead(200, {
+                    ...SECURITY_HEADERS,
+                    'Content-Type': 'application/json; charset=utf-8',
+                    'Cache-Control': 'no-store'
+                });
+                res.end(JSON.stringify(result));
+            } catch (err) {
+                res.writeHead(400, {
+                    ...SECURITY_HEADERS,
+                    'Content-Type': 'application/json; charset=utf-8',
+                    'Cache-Control': 'no-store'
+                });
+                res.end(JSON.stringify({ error: 'Invalid JSON payload' }));
+            }
+        });
+        return;
+    }
+
+    // อนุญาตเฉพาะ GET และ HEAD สำหรับไฟล์ Static
     if (req.method !== 'GET' && req.method !== 'HEAD') {
         res.setHeader('Allow', 'GET, HEAD');
         sendError(res, 405, '405 Method Not Allowed');
@@ -87,9 +145,9 @@ const server = http.createServer((req, res) => {
 
     const relativePath = decodedPath === '/' ? 'index.html' : decodedPath.replace(/^\/+/, '');
 
-    // บล็อกโฟลเดอร์/ไฟล์ที่ขึ้นต้นด้วยจุด (.git, .env, .vscode) หรือไฟล์ชั่วคราว (~$)
+    // บล็อกโฟลเดอร์/ไฟล์ที่ขึ้นต้นด้วยจุด (.git, .env, .vscode), โฟลเดอร์ api/ หรือไฟล์ชั่วคราว (~$)
     const segments = relativePath.split(/[\\/]+/);
-    if (segments.some(seg => seg.startsWith('.') || seg.startsWith('~$'))) {
+    if (segments[0] === 'api' || segments.some(seg => seg.startsWith('.') || seg.startsWith('~$'))) {
         sendError(res, 403, '403 Forbidden');
         return;
     }

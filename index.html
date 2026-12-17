@@ -375,6 +375,60 @@
     </button>
 
     <!-- ====================================================================
+         หน้าต่างแชทบอท ELaw AI Coach (ผู้ช่วยกฎหมายและเขียนบทละครสั้นในเว็บ)
+         ==================================================================== -->
+    <div id="elaw-ai-drawer" class="elaw-ai-drawer d-none" role="dialog" aria-label="ELaw AI Coach">
+        <div class="elaw-ai-header">
+            <div class="d-flex align-items-center gap-2 overflow-hidden">
+                <div class="elaw-ai-avatar"><i class="bi bi-stars"></i></div>
+                <div class="lh-sm overflow-hidden">
+                    <div class="fw-bold text-white text-truncate">ELaw AI Coach</div>
+                    <div class="text-white-50 text-truncate" style="font-size: 0.72rem;">ผู้ช่วยกฎหมายคอมพิวเตอร์ &amp; เขียนบท PBL</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                <button type="button" class="btn btn-sm btn-outline-light border-0 px-2 py-1"
+                    onclick="window.elawApp.resetAiCoachChat()" title="เริ่มแชทใหม่">
+                    <i class="bi bi-arrow-clockwise"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-light border-0 px-2 py-1"
+                    onclick="window.elawApp.closeAiCoachDrawer()" title="ปิดหน้าต่าง">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="elaw-ai-quick-prompts">
+            <button type="button" class="elaw-ai-chip"
+                onclick="window.elawApp.askAiCoachPreset('ช่วยสรุปมาตราสำคัญ พ.ร.บ.คอมพิวเตอร์ ที่นิยมใช้ทำละครสั้นให้หน่อย')">
+                📜 สรุปมาตราสำคัญ
+            </button>
+            <button type="button" class="elaw-ai-chip"
+                onclick="window.elawApp.askAiCoachPreset('ช่วยแนะนำไอเดียพล็อตละครสั้น พ.ร.บ.คอมพิวเตอร์ สำหรับนักเรียน ปวช.2 หน่อย')">
+                🎬 คิดพล็อตละครสั้น
+            </button>
+            <button type="button" class="elaw-ai-chip"
+                onclick="window.elawApp.askAiCoachPreset('ช่วยวางโครงเรื่องและแนะนำการเขียนบทสนทนาละครสั้นความยาว 3-5 นาที')">
+                ✍️ แนะนำการเขียนบท
+            </button>
+            <button type="button" class="elaw-ai-chip"
+                onclick="window.elawApp.askAiCoachPreset('ช่วยบอกวิธีตรวจงานละครสั้นให้ได้คะแนนเต็มตามเกณฑ์ Rubric 20 คะแนน')">
+                ✅ ตรวจเกณฑ์ Rubric
+            </button>
+        </div>
+
+        <div id="elaw-ai-messages" class="elaw-ai-messages"></div>
+
+        <form id="elaw-ai-form" class="elaw-ai-input-area" onsubmit="window.elawApp.handleAiCoachSubmit(event)">
+            <input type="text" id="elaw-ai-input" class="form-control form-control-dark form-control-sm"
+                placeholder="พิมพ์ถามข้อกฎหมาย หรือขอคำแนะนำเขียนบท..." maxlength="1500" autocomplete="off" required>
+            <button type="submit" id="elaw-ai-send-btn" class="btn btn-netflix-red btn-sm px-3 flex-shrink-0" title="ส่งข้อความ">
+                <i class="bi bi-send-fill"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- ====================================================================
          MODAL 1: หน้าต่างดูวิดีโอและเนื้อหาบทเรียน
          ==================================================================== -->
     <div class="modal fade" id="episodePlayerModal" tabindex="-1" aria-hidden="true">
